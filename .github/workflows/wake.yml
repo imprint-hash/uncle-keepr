@@ -1,0 +1,13 @@
+# Keepr's Sprite sleeps when idle and costs nothing while asleep. Once a day this wakes it with one
+# HTTP request; on waking, Keepr re-reads the bills, re-measures usage, and flags anything that
+# renews in the next 14 days (posted to Slack).
+name: Wake Keepr
+on:
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 300 https://hacksgiving-b64rt.sprites.app/api/wake
