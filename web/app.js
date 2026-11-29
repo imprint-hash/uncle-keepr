@@ -47,7 +47,7 @@ function tableSvg(r) {
     const f = find[b.key];
     const state = f?.kind === "dead" ? "cold" : f?.kind === "idle_seats" ? "half" : "hot";
     const [x, y] = SPOT[b.key] || [50, 50];
-    const used = state === "cold" ? "untouched" : b.active != null ? `${b.active}/${b.seats} eating` : "";
+    const used = state === "cold" ? "untouched" : b.active != null ? `${b.active}/${b.seats}` : "";
     return `<div class="dish ${state}" style="left:${x}%;top:${y}%" title="${esc(b.tool)}: ${esc(used)}${f ? " · " + esc(f.action) : ""}">
       <div class="ring">${state === "cold" ? '<span class="flyer">🪰</span>' : ""}</div>
       <div class="tagp">${esc(b.tool)} <small>${esc(used)}</small></div></div>`;

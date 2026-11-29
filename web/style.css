@@ -45,18 +45,18 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
 
 /* the floating island */
 .stage { position: relative; margin: 30px auto 0; max-width: 1100px; min-height: 620px; }
-.island { position: relative; width: min(900px, 100%); margin: 0 auto; animation: bob 6s ease-in-out infinite; filter: drop-shadow(0 50px 50px rgba(91, 33, 182, .22)); }
+.island { position: relative; width: min(820px, 100%); margin: 0 auto; animation: bob 6s ease-in-out infinite; filter: drop-shadow(0 50px 50px rgba(91, 33, 182, .22)); }
 .island svg { display: block; width: 100%; height: auto; overflow: visible; }
 @keyframes bob { 50% { transform: translateY(-12px); } }
-.uncle { position: absolute; left: -90px; bottom: 30px; width: 220px; margin: 0; z-index: 3; }
+.uncle { position: absolute; left: 0; bottom: 20px; width: 200px; margin: 0; z-index: 3; }
 .uncle img { width: 100%; display: block; filter: drop-shadow(0 20px 20px rgba(36, 19, 63, .25)); }
-.bubble { position: absolute; bottom: 100%; left: -10px; width: 260px; background: var(--card-solid); border: 2px solid var(--ink); border-radius: 22px 22px 22px 4px; padding: 14px 16px;
+.bubble { position: absolute; bottom: 100%; left: 0; width: 250px; background: var(--card-solid); border: 2px solid var(--ink); border-radius: 22px 22px 22px 4px; padding: 14px 16px;
   font: 600 16px/1.4 var(--body); text-align: left; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 8px; }
 .chip { position: absolute; background: var(--card); backdrop-filter: blur(10px); border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; text-align: left; z-index: 2; }
 .chip span { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 .chip b { font: 800 34px var(--display); }
-.total-chip { right: -40px; top: 10px; } .total-chip b { color: var(--keep); font-size: 46px; }
-.spend-chip { right: -60px; top: 150px; }
+.total-chip { right: 0; top: 0; } .total-chip b { color: var(--keep); font-size: 46px; }
+.spend-chip { right: 0; top: 140px; }
 .legend { right: 10px; bottom: 30px; display: flex; gap: 14px; font-size: 14px; }
 .legend span { display: flex; align-items: center; gap: 6px; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 14px; }
 .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; } .dot.hot { background: var(--hot); } .dot.half { background: var(--half); } .dot.cold { background: var(--cold); }
@@ -125,16 +125,16 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
 .plate .label, .plate .sub { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
 
 /* the feast tabletop sitting on the island */
-.feast { position: absolute; left: 12%; top: 4%; width: 76%; height: 74%; border-radius: 50%; overflow: hidden;
-  border: 12px solid #9a6130; box-shadow: 0 14px 0 #7a4a22, 0 30px 40px -10px rgba(46, 16, 101, .45), inset 0 0 40px rgba(0,0,0,.25);
+.feast { position: absolute; left: 17%; top: 14%; width: 66%; height: 64%; border-radius: 50%; overflow: hidden;
+  border: 10px solid #9a6130; box-shadow: 0 12px 0 #7a4a22, 0 30px 40px -10px rgba(46, 16, 101, .45), inset 0 0 40px rgba(0,0,0,.25);
   animation: sway 9s ease-in-out infinite; transform-origin: 50% 60%; }
-.feast img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.feast img { width: 100%; height: 100%; object-fit: fill; display: block; }
 @keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
 #tags { position: absolute; inset: 0; }
 .dish { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: auto; }
-.dish .tagp { background: rgba(255,255,255,.94); color: #24133f; border-radius: 999px; padding: 4px 10px; font: 600 13px var(--body); white-space: nowrap; box-shadow: 0 4px 12px rgba(36,19,63,.25); display: flex; gap: 6px; align-items: center; }
+.dish .tagp { background: rgba(255,255,255,.94); color: #24133f; border-radius: 999px; padding: 3px 9px; font: 600 12px var(--body); white-space: nowrap; box-shadow: 0 4px 12px rgba(36,19,63,.25); display: flex; gap: 6px; align-items: center; }
 .dish .tagp small { font: 500 11px var(--mono); color: #6b5f84; }
-.dish .ring { width: 74px; height: 50px; border-radius: 50%; border: 3px solid var(--hot); box-shadow: 0 0 0 4px rgba(255,255,255,.35); animation: pulse 2.6s ease-in-out infinite; }
+.dish .ring { width: 56px; height: 34px; border-radius: 50%; border: 3px solid var(--hot); box-shadow: 0 0 0 4px rgba(255,255,255,.35); animation: pulse 2.6s ease-in-out infinite; }
 .dish.half .ring { border-color: var(--half); border-style: dashed; }
 .dish.cold .ring { border-color: var(--cold); backdrop-filter: grayscale(1) brightness(.85) hue-rotate(180deg); -webkit-backdrop-filter: grayscale(1) brightness(.85); background: rgba(138,164,200,.25); }
 .dish .flyer { position: absolute; top: -14px; right: -6px; font-size: 18px; animation: buzz 1.6s linear infinite; }
