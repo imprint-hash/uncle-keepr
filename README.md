@@ -67,3 +67,5 @@ On the Sprite: Ollama runs as a service (`ollama serve`, models `qwen2.5:7b`), K
 | `lib/gateway.mjs` | every outside call goes through the Sprites gateway |
 
 MIT licensed.
+
+Food photos on the table: Wikimedia Commons, free licences, credited in [`web/food/CREDITS.md`](web/food/CREDITS.md).

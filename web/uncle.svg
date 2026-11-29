@@ -1,52 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 420" role="img" aria-label="Uncle Keepr">
-  <!-- legs and boots -->
-  <rect x="112" y="330" width="38" height="60" rx="10" fill="#3b2a4a"/>
-  <rect x="170" y="330" width="38" height="60" rx="10" fill="#3b2a4a"/>
-  <rect x="100" y="378" width="56" height="26" rx="12" fill="#5b3a29"/>
-  <rect x="164" y="378" width="56" height="26" rx="12" fill="#5b3a29"/>
-  <!-- body: Fly-purple sweater with a turkey stripe -->
-  <path d="M86 200c0-34 34-56 74-56s74 22 74 56v118c0 18-14 30-32 30H118c-18 0-32-12-32-30z" fill="#7c3bed"/>
-  <path d="M86 262h148v22H86z" fill="#a78bfa"/>
-  <circle cx="122" cy="273" r="5" fill="#f6c453"/><circle cx="160" cy="273" r="5" fill="#f6c453"/><circle cx="198" cy="273" r="5" fill="#f6c453"/>
-  <!-- belt -->
-  <rect x="86" y="304" width="148" height="18" fill="#5b3a29"/>
-  <rect x="146" y="300" width="28" height="26" rx="5" fill="#f6c453"/><rect x="153" y="307" width="14" height="12" rx="2" fill="#5b3a29"/>
-  <!-- left arm with carving fork -->
-  <path d="M92 196c-28 10-46 30-50 58" stroke="#7c3bed" stroke-width="30" stroke-linecap="round" fill="none"/>
-  <circle cx="42" cy="262" r="18" fill="#f4b183"/>
-  <rect x="36" y="160" width="10" height="96" rx="5" fill="#9aa4b1"/>
-  <path d="M30 132v34M41 128v38M52 132v34" stroke="#9aa4b1" stroke-width="7" stroke-linecap="round"/>
-  <rect x="28" y="160" width="30" height="10" rx="5" fill="#9aa4b1"/>
-  <!-- right arm holding a long receipt -->
-  <path d="M228 196c28 10 44 28 48 52" stroke="#7c3bed" stroke-width="30" stroke-linecap="round" fill="none"/>
-  <path d="M262 236h40v150l-6 6-7-6-7 6-7-6-7 6-6-6z" fill="#fff" stroke="#e5e0f5" stroke-width="2"/>
-  <path d="M270 252h24M270 266h18M270 280h24M270 294h14" stroke="#c9c1e6" stroke-width="4" stroke-linecap="round"/>
-  <path d="M268 310h28" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>
-  <circle cx="276" cy="254" r="17" fill="#f4b183"/>
-  <!-- head -->
-  <circle cx="160" cy="118" r="52" fill="#f4b183"/>
-  <!-- ears -->
-  <circle cx="108" cy="122" r="11" fill="#eea172"/><circle cx="212" cy="122" r="11" fill="#eea172"/>
-  <!-- big beard -->
-  <path d="M106 120c0 70 26 104 54 104s54-34 54-104c-14 18-30 22-54 22s-40-4-54-22z" fill="#d9822b"/>
-  <path d="M122 150c8 24 20 40 38 40s30-16 38-40" stroke="#b96a1f" stroke-width="5" fill="none" stroke-linecap="round"/>
-  <!-- moustache -->
-  <path d="M124 140c14-14 26-10 36 0 10-10 22-14 36 0-12 10-24 10-36 4-12 6-24 6-36-4z" fill="#b96a1f"/>
-  <!-- mouth (open, mid-roast) -->
-  <path d="M146 152c4 12 24 12 28 0z" fill="#7a2e2e"/>
-  <!-- nose -->
-  <ellipse cx="160" cy="128" rx="13" ry="10" fill="#e8806a"/>
-  <!-- eyes: squinting, judging -->
-  <path d="M128 108c6-6 14-6 20 0" stroke="#2b1d33" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M172 108c6-6 14-6 20 0" stroke="#2b1d33" stroke-width="5" stroke-linecap="round" fill="none"/>
-  <path d="M124 96l22 4M196 96l-22 4" stroke="#b96a1f" stroke-width="6" stroke-linecap="round"/>
-  <!-- glasses -->
-  <circle cx="138" cy="110" r="15" fill="none" stroke="#2b1d33" stroke-width="3"/>
-  <circle cx="182" cy="110" r="15" fill="none" stroke="#2b1d33" stroke-width="3"/>
-  <path d="M153 110h14" stroke="#2b1d33" stroke-width="3"/>
-  <!-- pilgrim hat -->
-  <path d="M96 76h128l-10 10H106z" fill="#2b1d33"/>
-  <path d="M116 76l8-58h72l8 58z" fill="#2b1d33"/>
-  <rect x="118" y="56" width="84" height="14" fill="#7c3bed"/>
-  <rect x="146" y="52" width="28" height="22" rx="3" fill="#f6c453"/><rect x="153" y="58" width="14" height="10" fill="#2b1d33"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 460" role="img" aria-label="Uncle Keepr">
+  <defs>
+    <radialGradient id="skin" cx=".45" cy=".4" r=".65"><stop offset="0" stop-color="#f7c9a6"/><stop offset=".7" stop-color="#e9a982"/><stop offset="1" stop-color="#d48d66"/></radialGradient>
+    <linearGradient id="beard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d8378"/><stop offset="1" stop-color="#6b6259"/></linearGradient>
+    <linearGradient id="vest" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b4cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+    <linearGradient id="jeans" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f5f8f"/><stop offset="1" stop-color="#2c4468"/></linearGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e5484d"/><stop offset="1" stop-color="#b42d33"/></linearGradient>
+    <pattern id="plaid" width="26" height="26" patternUnits="userSpaceOnUse">
+      <rect width="26" height="26" fill="#c63a3f"/><rect width="26" height="8" y="9" fill="#2b1d33" opacity=".55"/><rect width="8" height="26" x="9" fill="#2b1d33" opacity=".55"/>
+      <rect width="26" height="2" y="21" fill="#f3d36b" opacity=".6"/><rect width="2" height="26" x="21" fill="#f3d36b" opacity=".6"/></pattern>
+    <radialGradient id="shade" cx=".5" cy=".2" r=".9"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+  </defs>
+  <!-- legs: jeans and sneakers -->
+  <path d="M118 360h44l-4 70h-38z" fill="url(#jeans)"/><path d="M178 360h44l-2 70h-38z" fill="url(#jeans)"/>
+  <path d="M104 424c0-8 10-12 22-12h34v22h-50c-4 0-6-4-6-10z" fill="#f2f2f2"/><path d="M104 430h56v6h-56z" fill="#c9c9c9"/>
+  <path d="M180 412h34c12 0 22 4 22 12 0 6-2 10-6 10h-50z" fill="#f2f2f2"/><path d="M180 430h56v6h-56z" fill="#c9c9c9"/>
+  <!-- flannel arms and body -->
+  <path d="M92 214c-30 14-50 44-54 84" stroke="url(#plaid)" stroke-width="38" stroke-linecap="round" fill="none"/>
+  <path d="M248 214c30 12 48 40 52 72" stroke="url(#plaid)" stroke-width="38" stroke-linecap="round" fill="none"/>
+  <path d="M84 230c0-40 38-62 86-62s86 22 86 62v96c0 28-22 44-50 44h-72c-28 0-50-16-50-44z" fill="url(#plaid)"/>
+  <!-- sweater vest with belly -->
+  <path d="M104 214c18-18 38-24 66-24s48 6 66 24c8 30 14 64 12 106-2 34-28 50-78 50s-76-16-78-50c-2-42 4-76 12-106z" fill="url(#vest)"/>
+  <path d="M146 192l24 44 24-44" fill="url(#plaid)"/><path d="M146 192l24 44 24-44" fill="none" stroke="#4c1d95" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="170" cy="312" rx="64" ry="44" fill="#fff" opacity=".08"/>
+  <circle cx="170" cy="262" r="5" fill="#3b1673"/><circle cx="170" cy="290" r="5" fill="#3b1673"/><circle cx="170" cy="318" r="5" fill="#3b1673"/>
+  <path d="M104 214c18-18 38-24 66-24s48 6 66 24c8 30 14 64 12 106-2 34-28 50-78 50s-76-16-78-50c-2-42 4-76 12-106z" fill="url(#shade)"/>
+  <!-- left hand with carving fork -->
+  <rect x="31" y="170" width="11" height="128" rx="5" fill="#a7b0bc"/>
+  <path d="M24 136v40M36 132v44M48 136v40" stroke="#a7b0bc" stroke-width="7" stroke-linecap="round"/><rect x="22" y="170" width="30" height="11" rx="5" fill="#a7b0bc"/>
+  <rect x="28" y="286" width="17" height="40" rx="6" fill="#6b3f22"/>
+  <circle cx="38" cy="300" r="20" fill="url(#skin)"/>
+  <!-- right hand holding a long receipt -->
+  <path d="M286 250h46v170l-6 6-7-6-7 6-7-6-7 6-6-6-6 6z" fill="#fff" stroke="#e5e0f5" stroke-width="2"/>
+  <path d="M294 266h30M294 282h22M294 298h30M294 314h18M294 330h26" stroke="#c9c1e6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M292 346h34" stroke="#e5484d" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="300" cy="288" r="19" fill="url(#skin)"/>
+  <!-- neck + head -->
+  <rect x="150" y="160" width="40" height="30" rx="10" fill="#d99a73"/>
+  <ellipse cx="114" cy="112" rx="12" ry="15" fill="#e2a07a"/><ellipse cx="226" cy="112" rx="12" ry="15" fill="#e2a07a"/>
+  <ellipse cx="170" cy="104" rx="58" ry="66" fill="url(#skin)"/>
+  <!-- beard and moustache -->
+  <path d="M112 108c0 58 26 88 58 88s58-30 58-88c-10 16-24 28-58 28s-48-12-58-28z" fill="url(#beard)"/>
+  <path d="M128 140c10 22 24 36 42 36s32-14 42-36" stroke="#5a524a" stroke-width="3" fill="none" opacity=".5"/>
+  <path d="M136 132c12-12 24-10 34-2 10-8 22-10 34 2-10 12-24 12-34 6-10 6-24 6-34-6z" fill="#7a7168"/>
+  <!-- smug grin -->
+  <path d="M152 146c8 10 28 10 36-2" stroke="#7a2e2e" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M156 147c8 6 22 6 28-2l-2 6c-6 6-18 6-24 0z" fill="#fff"/>
+  <!-- nose, cheeks -->
+  <ellipse cx="170" cy="118" rx="12" ry="10" fill="#e28b6e"/><ellipse cx="166" cy="114" rx="4" ry="3" fill="#fff" opacity=".4"/>
+  <ellipse cx="134" cy="122" rx="10" ry="6" fill="#ef8e7a" opacity=".45"/><ellipse cx="206" cy="122" rx="10" ry="6" fill="#ef8e7a" opacity=".45"/>
+  <!-- eyes: one eyebrow raised, judging -->
+  <ellipse cx="146" cy="98" rx="7" ry="8" fill="#fff"/><circle cx="148" cy="99" r="4.5" fill="#2b1d33"/><circle cx="149.5" cy="97.5" r="1.5" fill="#fff"/>
+  <ellipse cx="194" cy="98" rx="7" ry="8" fill="#fff"/><circle cx="196" cy="99" r="4.5" fill="#2b1d33"/><circle cx="197.5" cy="97.5" r="1.5" fill="#fff"/>
+  <path d="M132 82c8-6 18-6 26-2" stroke="#6b6259" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <path d="M182 74c8-6 18-4 26 4" stroke="#6b6259" stroke-width="6" stroke-linecap="round" fill="none"/>
+  <!-- reading glasses down the nose -->
+  <rect x="130" y="102" width="32" height="20" rx="8" fill="#fff" fill-opacity=".18" stroke="#2b1d33" stroke-width="3.5"/>
+  <rect x="178" y="102" width="32" height="20" rx="8" fill="#fff" fill-opacity=".18" stroke="#2b1d33" stroke-width="3.5"/>
+  <path d="M162 110h16M130 108l-14-4M210 108l14-4" stroke="#2b1d33" stroke-width="3.5"/>
+  <!-- backwards baseball cap -->
+  <path d="M110 74c4-38 30-56 60-56s56 18 60 56c-34-10-86-10-120 0z" fill="url(#cap)"/>
+  <path d="M110 74c34-10 86-10 120 0l2 8c-36-10-88-10-124 0z" fill="#8f1f25"/>
+  <path d="M206 70c18 0 34 6 40 16-8 4-24 4-40-2z" fill="#b42d33"/>
+  <circle cx="170" cy="20" r="6" fill="#b42d33"/>
+  <path d="M152 34h36" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"/>
 </svg>

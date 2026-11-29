@@ -24,6 +24,10 @@ function tableSvg(r) {
     <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6bd1"/><stop offset=".55" stop-color="#5b21b6"/><stop offset="1" stop-color="#2e1065"/></linearGradient>
     <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f0d8"/><stop offset="1" stop-color="#7fd8b4"/></linearGradient>
     <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a865"/><stop offset="1" stop-color="#b9783e"/></linearGradient>
+    <clipPath id="food"><circle cx="0" cy="0" r="46"/></clipPath>
+    <clipPath id="halfFood"><path d="M-46 0 A46 46 0 0 1 46 0 Z"/></clipPath>
+    <clipPath id="bigFood"><circle cx="0" cy="0" r="70"/></clipPath>
+    <filter id="cold"><feColorMatrix type="matrix" values=".25 .3 .1 0 .05  .25 .35 .1 0 .1  .3 .35 .2 0 .22  0 0 0 1 0"/></filter>
   </defs>
   <path d="M40 335 C 60 420, 170 470, 260 488 C 320 540, 420 560, 470 548 C 560 560, 650 520, 700 488 C 790 460, 860 400, 862 335 Z" fill="url(#rock)"/>
   <path d="M250 470 l18 50 l14 -34 M520 520 l10 34 l12 -30 M660 470 l8 30 l10 -22" fill="#2e1065" opacity=".6"/>
@@ -40,9 +44,9 @@ function tableSvg(r) {
   <ellipse cx="450" cy="280" rx="330" ry="128" fill="url(#wood)"/>
   <ellipse cx="450" cy="280" rx="250" ry="52" fill="#7c3bed" opacity=".9"/>
   <ellipse cx="450" cy="280" rx="230" ry="44" fill="#a78bfa" opacity=".55"/>
-  <ellipse cx="450" cy="282" rx="64" ry="38" fill="#ffffff"/>
-  <ellipse cx="450" cy="272" rx="48" ry="30" fill="#b96a1f"/><ellipse cx="440" cy="262" rx="22" ry="10" fill="#d9822b" opacity=".7"/>
-  <path d="M494 270 l22 -10 M406 270 l-22 -10" stroke="#b96a1f" stroke-width="10" stroke-linecap="round"/><circle cx="520" cy="258" r="7" fill="#fff"/><circle cx="380" cy="258" r="7" fill="#fff"/>
+  <ellipse cx="450" cy="286" rx="78" ry="42" fill="#000" opacity=".15"/>
+  <ellipse cx="450" cy="280" rx="78" ry="40" fill="#ffffff" stroke="#e8e1f7" stroke-width="2"/>
+  <image href="/food/turkey.jpg" x="-70" y="-70" width="140" height="140" clip-path="url(#bigFood)" transform="translate(450 278) scale(1 .5)"/>
   <text x="450" y="336" text-anchor="middle" style="font:600 13px 'IBM Plex Mono';fill:#fff">the bill: ${r?.spend ? usd2(r.spend) + "/mo" : "?"}</text>`;
   const n = bills.length;
   let plates = "";
@@ -52,15 +56,14 @@ function tableSvg(r) {
     const food = state === "cold" ? "#9db3d4" : FOOD[b.key] || "#d9822b";
     const used = b.active != null ? `${b.active}/${b.seats} eating` : "";
     plates += `<g class="plate ${state}" data-a="${(-Math.PI / 2 + (i / n) * Math.PI * 2 + Math.PI / n).toFixed(4)}"><title>${esc(b.tool)}: ${esc(used)}${f ? " · " + esc(f.action) : ""}</title>
-      <ellipse cx="0" cy="6" rx="50" ry="26" fill="#000" opacity=".12"/>
-      <ellipse cx="0" cy="0" rx="50" ry="26" fill="#fff" stroke="#e8e1f7" stroke-width="2"/>
-      ${state === "half" ? `<path d="M-32 0 a32 15 0 0 1 64 0 z" fill="${food}"/><ellipse cx="0" cy="0" rx="32" ry="15" fill="none" stroke="${food}" stroke-dasharray="4 6" stroke-width="2"/>`
-        : `<ellipse cx="0" cy="-1" rx="34" ry="16" fill="${food}"/>`}
-      <text x="0" y="6" text-anchor="middle" font-size="20">${EMOJI[b.key] || "🍽️"}</text>
+      <ellipse cx="0" cy="7" rx="58" ry="30" fill="#000" opacity=".12"/>
+      <ellipse cx="0" cy="0" rx="58" ry="30" fill="#fff" stroke="#e8e1f7" stroke-width="2"/>
+      <image href="/food/${b.key}.jpg" x="-46" y="-46" width="92" height="92" clip-path="url(#${state === "half" ? "halfFood" : "food"})" transform="scale(1 .5)" ${state === "cold" ? 'filter="url(#cold)" opacity=".85"' : ""}/>
+      ${state === "half" ? `<path d="M-46 0 A46 23 0 0 0 46 0" fill="none" stroke="#d8cfee" stroke-dasharray="4 5" stroke-width="2"/>` : ""}
       ${state === "hot" ? `<g class="steam"><path d="M-12 -18 q-6 -10 0 -20"/><path d="M8 -20 q6 -10 0 -20" style="animation-delay:.8s"/></g>` : ""}
       ${state === "cold" ? `<g class="fly"><ellipse cx="22" cy="-26" rx="6" ry="4" fill="#24133f"/><ellipse cx="18" cy="-32" rx="5" ry="3" fill="#cfe4ff" opacity=".9"/><ellipse cx="26" cy="-32" rx="5" ry="3" fill="#cfe4ff" opacity=".9"/></g>` : ""}
-      <text x="0" y="46" text-anchor="middle" class="label">${esc(b.tool)}</text>
-      <text x="0" y="62" text-anchor="middle" class="sub">${state === "cold" ? "untouched" : esc(used)}</text></g>`;
+      <text x="0" y="52" text-anchor="middle" class="label">${esc(b.tool)}</text>
+      <text x="0" y="68" text-anchor="middle" class="sub">${state === "cold" ? "untouched" : esc(used)}</text></g>`;
   });
   svg.innerHTML = g + `<g id="plates">${plates}</g>`;
   spin();
@@ -74,7 +77,7 @@ function place(now) {
   const off = still ? 0 : ((now - t0) / 1000) * 0.12;
   for (const el of els) {
     const a = Number(el.dataset.a) + off;
-    const x = 450 + Math.cos(a) * 262, y = 280 + Math.sin(a) * 96;
+    const x = 450 + Math.cos(a) * 282, y = 280 + Math.sin(a) * 102;
     const s = 0.86 + 0.2 * ((Math.sin(a) + 1) / 2);
     el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);
     el.dataset.y = y;
