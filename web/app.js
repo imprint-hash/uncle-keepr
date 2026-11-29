@@ -39,15 +39,22 @@ function tableSvg(r) {
     <ellipse cx="140" cy="370" rx="16" ry="12" fill="#f08a24"/><rect x="138" y="355" width="4" height="7" fill="#4a7a2a"/>
     <ellipse cx="770" cy="372" rx="14" ry="11" fill="#f08a24"/><rect x="768" y="358" width="4" height="6" fill="#4a7a2a"/>
   </g>
-  <rect x="215" y="300" width="18" height="70" rx="6" fill="#9a6130"/><rect x="667" y="300" width="18" height="70" rx="6" fill="#9a6130"/>
-  <ellipse cx="450" cy="292" rx="330" ry="128" fill="#9a6130"/>
-  <ellipse cx="450" cy="280" rx="330" ry="128" fill="url(#wood)"/>
-  <ellipse cx="450" cy="280" rx="250" ry="52" fill="#7c3bed" opacity=".9"/>
-  <ellipse cx="450" cy="280" rx="230" ry="44" fill="#a78bfa" opacity=".55"/>
-  <ellipse cx="450" cy="286" rx="78" ry="42" fill="#000" opacity=".15"/>
-  <ellipse cx="450" cy="280" rx="78" ry="40" fill="#ffffff" stroke="#e8e1f7" stroke-width="2"/>
-  <image href="/food/turkey.jpg" x="-70" y="-70" width="140" height="140" clip-path="url(#bigFood)" transform="translate(450 278) scale(1 .5)"/>
-  <text x="450" y="336" text-anchor="middle" style="font:600 13px 'IBM Plex Mono';fill:#fff">the bill: ${r?.spend ? usd2(r.spend) + "/mo" : "?"}</text>`;
+`;
+  svg.innerHTML = g;
+  // Dish positions on the feast photo (percent), one dish per tool.
+  const SPOT = { figma: [50, 10], whereby: [25, 13], zoom: [33, 25], linear: [83, 37], github: [64, 56], notion: [33, 56], slack: [22, 72], loom: [52, 75], sentry: [86, 52] };
+  $("#tags").innerHTML = `<div class="center-tag" style="left:52%;top:40%">the bill: ${r?.spend ? usd2(r.spend) + "/mo" : "?"}</div>` + bills.map((b) => {
+    const f = find[b.key];
+    const state = f?.kind === "dead" ? "cold" : f?.kind === "idle_seats" ? "half" : "hot";
+    const [x, y] = SPOT[b.key] || [50, 50];
+    const used = state === "cold" ? "untouched" : b.active != null ? `${b.active}/${b.seats} eating` : "";
+    return `<div class="dish ${state}" style="left:${x}%;top:${y}%" title="${esc(b.tool)}: ${esc(used)}${f ? " · " + esc(f.action) : ""}">
+      <div class="ring">${state === "cold" ? '<span class="flyer">🪰</span>' : ""}</div>
+      <div class="tagp">${esc(b.tool)} <small>${esc(used)}</small></div></div>`;
+  }).join("");
+}
+function unusedOldTable(bills, find) {
+  let g = "";
   const n = bills.length;
   let plates = "";
   bills.forEach((b, i) => {
