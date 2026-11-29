@@ -42,6 +42,10 @@ A finding we didn't expect: at Fly's metered rate ($0.0385 per CPU-hour), runnin
 - **It sits on the network.** The AI meter is a real service other apps call.
 - **It holds no secrets.** Every provider call goes through the Sprites gateway (`api.sprites.dev/v1/gateway/...`). Box, GitHub, Slack, Pinecone, Apify, Groq and OpenServ credentials never enter the Sprite.
 
+## How it's tested
+
+`npm test` runs **584 tests, 0 failing**: 40 written by hand (invoice PDFs written and read back, usage meters, AI answer matching, memory records, every audit rule and its edge cases, and the sample company landing on exactly the $4,059 the page shows) plus 544 generated property checks: every seat count from 1 to 12 against every usage level and four renewal dates, 120 random invoices round-tripped through PDF, and every pair of one-word labels in four spellings.
+
 ## Honest limits
 
 - **Harbor & Pine is a sample company.** Its invoices are generated PDFs in a real Box account. **GitHub and Slack usage is measured live** from real accounts; the other tools' usage is a sample export, and the page tags every line **LIVE** or **SAMPLE**.
@@ -52,7 +56,7 @@ A finding we didn't expect: at Fly's metered rate ($0.0385 per CPU-hour), runnin
 ## Run it
 
 ```bash
-npm test                     # 9 tests on the audit rules
+npm test                     # 584 tests: 40 written + 544 generated cases (audit rules, invoices, AI answer matching)
 ./deploy.sh                  # copies to the Sprite and restarts the "keepr" service
 ```
 
