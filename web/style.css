@@ -209,3 +209,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 @keyframes hop { 40% { transform: translateY(-10px) rotate(-2deg); } }
 @keyframes lean { 30%, 70% { transform: rotate(7deg) translateX(10px); } }
 @media (prefers-reduced-motion: reduce) { .uncle img, .uncle.talk img, .uncle.lean img, .uncle.talk .bubble { animation: none; } }
+
+.voice { position: absolute; bottom: calc(100% + 8px); right: -40px; z-index: 4; font: 600 13px var(--body); background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 7px 12px; cursor: pointer; box-shadow: 0 6px 16px rgba(36,19,63,.3); }
+.voice[aria-pressed="true"] { background: var(--fly); }
+.uncle .bubble { margin-bottom: 44px; }

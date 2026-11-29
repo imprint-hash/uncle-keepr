@@ -9,6 +9,7 @@ import { recall } from "./lib/memory.mjs";
 import { chat, MODEL } from "./lib/llm.mjs";
 import { connections } from "./lib/gateway.mjs";
 import { list as checkpoints } from "./lib/checkpoints.mjs";
+import { start as startSlack, pollOnce as slackOnce } from "./lib/slackbot.mjs";
 import { auditTools, totals } from "./lib/audit.mjs";
 
 const PORT = Number(process.env.PORT || 8080);
@@ -52,6 +53,7 @@ http.createServer(async (req, res) => {
       const r = await chat([{ role: "system", content: "Answer in 2 sentences using only these notes from Keepr's audit memory. If the notes don't answer it, say so." }, { role: "user", content: `Notes:\n${ctx}\n\nQuestion: ${q}` }]);
       return send(res, 200, { answer: r.text.trim(), sources: hits.map((h) => ({ text: h.text, score: Math.round(h.score * 100) / 100 })), model: MODEL });
     }
+    if (u.pathname === "/api/slack-check") return send(res, 200, { answered: await slackOnce(latest).catch(() => 0) });
     if (u.pathname === "/api/checkpoints") return send(res, 200, { checkpoints: (await checkpoints()).slice(0, 12) });
     if (u.pathname === "/api/try" && req.method === "POST") {
       // "Bring your own table": audit a stack someone types in. Plain rules only, nothing stored.
@@ -76,4 +78,4 @@ http.createServer(async (req, res) => {
     if (file.startsWith(WEB) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || "application/octet-stream");
     send(res, 404, { error: "not found" });
   } catch (e) { console.error(e); send(res, 500, { error: e.message.slice(0, 300) }); }
-}).listen(PORT, () => console.log("keepr on", PORT));
+}).listen(PORT, () => { console.log("keepr on", PORT); startSlack(latest); });

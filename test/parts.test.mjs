@@ -166,3 +166,17 @@ test("unknown usage is stored as -1, never as zero", () => {
   const recs = auditRecords("Co", "2026-11", [{ key: "x", tool: "X", seats: 2, unitPrice: 1 }], {}, []);
   assert.equal(recs[0].active, -1);
 });
+
+// --- Uncle in Slack: tool questions are answered from the audit report, not guessed ---
+import { answerFromReport } from "../lib/slackbot.mjs";
+const REPORT = { spend: 538.95, totals: { year: 4058.52 },
+  bills: [{ key: "figma", tool: "Figma", plan: "Professional", seats: 5, unitPrice: 16, monthly: 80, active: 2, live: false }, { key: "github", tool: "GitHub", plan: "Team", seats: 6, unitPrice: 4, monthly: 24, active: 6, live: true }],
+  findings: [{ key: "figma", tool: "Figma", kind: "idle_seats", seats: 5, active: 2, action: "drop to 2 seats", saving: 576, urgent: true, renewsInDays: 2 }] };
+test("Slack: a tool question gets that tool's real numbers and advice", () => {
+  const a = answerFromReport("how much is Figma costing us?", REPORT);
+  assert.match(a, /\$80\/month/); assert.match(a, /2 of 5/); assert.match(a, /drop to 2 seats/); assert.match(a, /\$576\/year/); assert.match(a, /renews in \*2 days/);
+});
+test("Slack: a fully used tool is told to keep", () => assert.match(answerFromReport("what about github", REPORT), /Keep it/));
+test("Slack: a total question lists the leftovers", () => assert.match(answerFromReport("how much are we wasting?", REPORT), /\$4,059\/year/));
+test("Slack: an unrelated question is not answered from the report", () => assert.equal(answerFromReport("what's for dessert?", REPORT), null));
+test("Slack: no report yet means no made-up answer", () => assert.equal(answerFromReport("figma?", null), null));

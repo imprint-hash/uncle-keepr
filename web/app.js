@@ -334,3 +334,27 @@ fetch("/api/checkpoints").then((r) => r.json()).then(({ checkpoints }) => {
   $("#memory").classList.remove("hidden");
   $("#memList").innerHTML = list.map((c) => `<li><span class="v">${esc(c.id)}</span><b>${esc(c.comment.replace(/^Keepr audit /, ""))}</b><span class="t">frozen ${new Date(c.at).toLocaleString()}</span></li>`).join("");
 }).catch(() => {});
+
+// ---- Uncle's voice: the browser reads his lines out loud (no service, nothing sent anywhere) ----
+let voiceOn = false, voice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter((v) => /^en/i.test(v.lang));
+  voice = vs.find((v) => /(Daniel|Fred|Ralph|Guy|David|Mark|George|Alex|Male)/i.test(v.name)) || vs.find((v) => /en-US/i.test(v.lang)) || vs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } else $("#voice").remove();
+function say(text) {
+  if (!voiceOn || !("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text.replace(/\$/g, " dollars ").replace(/(\d+)\/(\d+)/g, "$1 of $2"));
+  if (voice) u.voice = voice;
+  u.rate = .95; u.pitch = .7;
+  speechSynthesis.speak(u);
+}
+// speak whatever lands in the bubble while the voice is on
+new MutationObserver(() => say($("#bubble").textContent)).observe($("#bubble"), { childList: true, characterData: true, subtree: true });
+$("#voice")?.addEventListener("click", () => {
+  voiceOn = !voiceOn;
+  $("#voice").setAttribute("aria-pressed", String(voiceOn));
+  $("#voice").textContent = voiceOn ? "🔊 Uncle is talking" : "🔊 Hear Uncle";
+  if (voiceOn) say($("#bubble").textContent); else speechSynthesis.cancel();
+});

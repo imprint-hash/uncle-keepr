@@ -1,0 +1,12 @@
+# The Sprite sleeps when idle (that's what keeps it nearly free). Every 5 minutes this wakes it for a
+# moment, so Uncle Keepr reads Slack and answers anyone who asked him something.
+name: Uncle listens
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  knock:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS --max-time 60 https://hacksgiving-b64rt.sprites.app/health && sleep 20 && curl -fsS --max-time 60 https://hacksgiving-b64rt.sprites.app/api/slack-check
