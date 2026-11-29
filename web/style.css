@@ -198,3 +198,14 @@ html, body { max-width: 100%; overflow-x: hidden; }
   .bill-pill { font-size: 10px; padding: 3px 8px; }
   .cold-patch { width: 46px; height: 26px; }
 }
+
+/* Uncle Keepr: breathing sway, a bounce when he speaks, a lean toward the table when you pick a dish */
+.uncle img { transform-origin: 50% 100%; animation: breathe 4.5s ease-in-out infinite; }
+@keyframes breathe { 0%, 100% { transform: rotate(-1.2deg) scaleY(1); } 50% { transform: rotate(1.2deg) scaleY(1.015); } }
+.uncle.talk .bubble { animation: bubblePop .4s cubic-bezier(.3, 1.6, .5, 1); }
+.uncle.talk img { animation: hop .45s ease-out, breathe 4.5s ease-in-out .45s infinite; }
+.uncle.lean img { animation: lean 1.4s ease-in-out, breathe 4.5s ease-in-out 1.4s infinite; }
+@keyframes bubblePop { from { transform: scale(.85) translateY(8px); opacity: .4; } }
+@keyframes hop { 40% { transform: translateY(-10px) rotate(-2deg); } }
+@keyframes lean { 30%, 70% { transform: rotate(7deg) translateX(10px); } }
+@media (prefers-reduced-motion: reduce) { .uncle img, .uncle.talk img, .uncle.lean img, .uncle.talk .bubble { animation: none; } }
