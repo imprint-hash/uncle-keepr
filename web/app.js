@@ -24,7 +24,7 @@ function render(r) {
   if (r.summary) { $("#summary").classList.remove("hidden"); $("#summary").innerHTML = `${esc(r.summary)}<small>written by ${esc(r.model)} running in Ollama inside this Sprite</small>`; }
   $("#findings").innerHTML = r.findings.map((f) => `<li class="find ${f.kind === "fading" ? "watch" : f.kind === "unmeasured" ? "check" : ""}">
     <span class="act">${esc(f.tool)}: ${esc(f.action)}${f.urgent ? `<span class="urgent">RENEWS IN ${f.renewsInDays} DAYS</span>` : ""}</span>
-    <span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span><span class="why">${esc(f.why)}</span></li>`).join("") || `<li class="empty">Nothing to cut. Every tool is used.</li>`;
+    <span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span><span class="why">${esc(f.why)}${f.pricing?.lines?.length ? `<br><span class="mono small">Pricing page today (via Apify): ${esc(f.pricing.lines.slice(0, 2).join(" · "))}</span>` : ""}</span></li>`).join("") || `<li class="empty">Nothing to cut. Every tool is used.</li>`;
   $("#filed").textContent = r.drafts?.length ? `${r.drafts.length} draft letters and the full report were filed in Box › Keepr. ${r.slack?.ts ? "The summary was posted to Slack." : ""} Nothing is cancelled or sent by Keepr.` : "";
   renderAI(r.ai || []);
 }
