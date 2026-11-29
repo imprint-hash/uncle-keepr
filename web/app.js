@@ -40,7 +40,7 @@ function tableSvg(r) {
 `;
   // When the illustrated table PNG is present, only the island is drawn here; the PNG and hotspots sit on top.
   // contact shadow so the illustrated table sits on the grass instead of hovering
-  if (ART) { svg.innerHTML = g + `<ellipse cx="450" cy="452" rx="330" ry="42" fill="#2e1065" opacity=".32"/><ellipse cx="450" cy="448" rx="250" ry="26" fill="#1a0840" opacity=".28"/>`; renderHotspots(r, bills, find); return; }
+  if (ART) { svg.innerHTML = pedestal(); renderHotspots(r, bills, find); return; }
   g += `
   <!-- shadow and legs: the table stands on the grass -->
   <ellipse cx="450" cy="446" rx="300" ry="38" fill="#2e1065" opacity=".26"/>
@@ -71,6 +71,52 @@ function tableSvg(r) {
   spin();
 }
 
+
+// ---- The round harvest pedestal the illustrated table stands on ----
+function pedestal() {
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const COLS = ["#e0621f", "#c93a22", "#f0a530", "#b5471f", "#e8862a", "#9e2e1c", "#f6c445", "#d4552a"];
+  const leaf = (x, y, sc, rot, c) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)}) scale(${sc.toFixed(2)})">
+    <path d="M0 -14 L4 -5 L13 -8 L9 1 L17 6 L6 7 L7 16 L0 10 L-7 16 L-6 7 L-17 6 L-9 1 L-13 -8 L-4 -5 Z" fill="${c}"/>
+    <path d="M0 10 L0 -9 M0 -1 L-8 -5 M0 -1 L8 -5 M0 4 L-9 5 M0 4 L9 5" stroke="#00000033" stroke-width="1.2" fill="none"/></g>`;
+  const ring = (rx, ry, n, size, cy = 300) => Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 + rnd() * 0.15, j = 1 + (rnd() - .5) * .08;
+    return { x: 450 + Math.cos(a) * rx * j, y: cy + Math.sin(a) * ry * j, a };
+  });
+  // back half first, front half last, so the front of the wreath overlaps the back
+  const items = [];
+  for (const p of ring(418, 196, 70, 1)) items.push({ ...p, k: "leaf", sc: 1.1 + rnd() * .9 });
+  for (const p of ring(388, 178, 46, 1)) items.push({ ...p, k: "leaf", sc: .9 + rnd() * .7 });
+  for (const p of ring(405, 188, 16, 1)) items.push({ ...p, k: rnd() < .55 ? "berries" : "acorn" });
+  items.sort((a, b) => a.y - b.y);
+  const draw = (p) => p.k === "leaf" ? leaf(p.x, p.y, p.sc, rnd() * 360, COLS[Math.floor(rnd() * COLS.length)])
+    : p.k === "berries" ? `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})">${[[-5, 0], [4, -2], [0, 5], [7, 5], [-6, 7]].map(([dx, dy]) => `<circle cx="${dx}" cy="${dy}" r="4.2" fill="#b3122e"/><circle cx="${dx - 1.3}" cy="${dy - 1.3}" r="1.2" fill="#fff" opacity=".55"/>`).join("")}</g>`
+    : `<g transform="translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${(rnd() * 60 - 30).toFixed(0)})"><ellipse cx="0" cy="3" rx="6" ry="8" fill="#a86b32"/><path d="M-7 -2 q7 -8 14 0z" fill="#5e3a1a"/><path d="M0 -6 v-4" stroke="#5e3a1a" stroke-width="2"/></g>`;
+  const blades = Array.from({ length: 150 }, (_, i) => {
+    const a = (i / 150) * Math.PI * 2, x = 450 + Math.cos(a) * 450, y = 368 + Math.sin(a) * 208;
+    return `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(rnd() * 6 - 3).toFixed(1)} ${(-6 - rnd() * 8).toFixed(1)}" stroke="${rnd() < .5 ? "#6fae3e" : "#4d8a2e"}" stroke-width="2.4" stroke-linecap="round"/>`;
+  }).join("");
+  return `<defs>
+      <radialGradient id="pedTop" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#b48cff"/><stop offset=".6" stop-color="#8b4cf6"/><stop offset="1" stop-color="#6d28d9"/></radialGradient>
+      <linearGradient id="pedSide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#3b0f86"/></linearGradient>
+      <filter id="pedGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="22"/></filter>
+    </defs>
+    <ellipse cx="450" cy="350" rx="430" ry="200" fill="#8b5cf6" opacity=".55" filter="url(#pedGlow)"/>
+    <ellipse cx="450" cy="378" rx="452" ry="210" fill="#3f7a2a"/>
+    <ellipse cx="450" cy="368" rx="452" ry="206" fill="#5c9a36"/>
+    ${blades}
+    <ellipse cx="450" cy="362" rx="410" ry="192" fill="url(#pedSide)"/>
+    <rect x="40" y="300" width="820" height="62" fill="url(#pedSide)"/>
+    <path d="M40 362 A410 192 0 0 0 860 362" fill="none" stroke="#c4a3ff" stroke-width="5" opacity=".9"/>
+    <path d="M40 330 A410 192 0 0 0 860 330" fill="none" stroke="#e9d8ff" stroke-width="2" opacity=".35"/>
+    <ellipse cx="450" cy="300" rx="410" ry="192" fill="url(#pedTop)"/>
+    <ellipse cx="450" cy="300" rx="410" ry="192" fill="none" stroke="#d8c4ff" stroke-width="4" opacity=".85"/>
+    <ellipse cx="450" cy="300" rx="400" ry="186" fill="none" stroke="#f3e8ff" stroke-width="1.5" opacity=".5"/>
+    <ellipse cx="450" cy="420" rx="300" ry="40" fill="#2e1065" opacity=".38"/>
+    ${items.filter((p) => p.y < 300).map(draw).join("")}
+    <g id="wreathFront">${items.filter((p) => p.y >= 300).map(draw).join("")}</g>`;
+}
 
 // ---- Illustrated table (PNG sprite) with interactive dish hotspots ----
 // Dish positions on /assets/feast-table.png, in percent of the stage. Tune these to the final art.
