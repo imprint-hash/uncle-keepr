@@ -143,9 +143,9 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
 @media (prefers-reduced-motion: reduce) { .feast, .dish .ring, .dish .flyer { animation: none; } }
 
 /* ---- illustrated table sprite + dish hotspots ---- */
-.feast-stage { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 100%; max-width: 820px; aspect-ratio: 1376 / 768; pointer-events: none; display: none; }
+.feast-stage { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); width: 100%; max-width: 820px; aspect-ratio: 1376 / 768; pointer-events: none; display: none; }
 .feast-stage.has-art { display: block; }
-.feast-art { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 24px 38px rgba(0, 0, 0, .55)); }
+.feast-art { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 10px 8px rgba(26, 8, 64, .45)) drop-shadow(0 22px 30px rgba(26, 8, 64, .35)); }
 .hotspots { position: absolute; inset: 0; }
 .bill-pill { position: absolute; transform: translate(-50%, -50%); background: #7c3bed; color: #fff; font: 600 15px var(--mono); padding: 7px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(91, 33, 182, .55), 0 0 0 2px rgba(255,255,255,.25); white-space: nowrap; }
 .dish-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 4px; cursor: pointer; pointer-events: auto;
@@ -182,3 +182,19 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
 .mem li { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; background: var(--card-solid); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
 .mem .v { font: 600 13px var(--mono); background: var(--fly); color: #fff; padding: 2px 8px; border-radius: 999px; }
 .mem .t { font: 13px var(--mono); color: var(--muted); }
+/* keep wide tables inside their own scroll box on phones */
+main > *, .two > *, .panel { min-width: 0; }
+html, body { max-width: 100%; overflow-x: hidden; }
+@media (max-width: 600px) {
+  .hero h1 { font-size: 36px; }
+  .badge { font-size: 11px; padding: 6px 10px; }
+  .bubble { width: 220px; font-size: 14px; }
+  .uncle { width: 150px; }
+  .panel { padding: 20px 16px; }
+}
+@media (max-width: 600px) {
+  .dish-use, .leftover-badge { display: none; }
+  .dish-tag { font-size: 9px; padding: 2px 6px; }
+  .bill-pill { font-size: 10px; padding: 3px 8px; }
+  .cold-patch { width: 46px; height: 26px; }
+}
