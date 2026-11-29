@@ -37,7 +37,7 @@ async function renderAI(rows) {
   $("#ai").innerHTML = `<div class="rows">${rows.map((r) => {
     const t = tests[r.task];
     const pairs = t?.pairs?.length ? `<div class="pairs"><table><tr><th>Prompt</th><th>Paid model said</th><th>Open model said</th><th></th></tr>${t.pairs.slice(0, 4).map((p) => `<tr><td>${esc(p.prompt)}</td><td>${esc(p.expensive)}</td><td>${esc(p.cheap)}</td><td class="${p.ok ? "ok" : "no"}">${p.ok ? "same" : "differs"}</td></tr>`).join("")}</table></div>` : "";
-    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono">${r.calls} calls · ${usd2(r.monthly)}/mo · ${esc(Object.keys(r.models).join(", "))}</span></header>
+    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono">${r.calls} calls · ${esc(Object.keys(r.models).join(", "))} · ${usd2(r.per1k)} per 1,000 calls${r.cheapPer1k != null ? ` vs ${usd2(r.cheapPer1k)} on the Sprite` : ""}</span></header>
       <div><b>${esc(r.action)}</b>${r.saving ? ` <span class="ok mono">saves ${usd(r.saving)}/yr</span>` : ""} <span class="muted">${esc(r.why)}</span></div>${pairs}</div>`;
   }).join("")}</div>`;
 }

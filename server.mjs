@@ -51,7 +51,7 @@ http.createServer(async (req, res) => {
       return send(res, 200, { answer: r.text.trim(), sources: hits.map((h) => ({ text: h.text, score: Math.round(h.score * 100) / 100 })), model: MODEL });
     }
     if (u.pathname === "/api/ai") return send(res, 200, { calls: aiCalls().length, tests: aiTests() });
-    if (u.pathname === "/api/ai/test" && req.method === "POST") { const t = await testCheaper({ n: 8 }); return send(res, 200, t); }
+    if (u.pathname === "/api/ai/test" && req.method === "POST") { const t = await testCheaper({ n: 16 }); return send(res, 200, t); }
     if (u.pathname === "/v1/chat/completions" && req.method === "POST") {
       const body = await readBody(req);
       const r = await proxy(body, req.headers["x-keepr-task"] || null, req.headers["x-keepr-provider"] || null);
