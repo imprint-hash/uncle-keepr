@@ -1,6 +1,6 @@
 <p align="center"><img src="web/mark.svg" width="72" alt="Keepr"></p>
 
-# Keepr
+# Uncle Keepr
 
 **Your software bill says what you pay. It never says who uses it.**
 
@@ -38,7 +38,7 @@ A finding we didn't expect: at Fly's metered rate ($0.0385 per CPU-hour), runnin
 ## Why it needs its own computer
 
 - **It remembers.** Usage history is months long, and a tool fading slowly is the waste nobody notices.
-- **It wakes on time.** The Sprite sleeps (costs nothing beyond storage) and a daily ping ([`.github/workflows/wake.yml`](.github/workflows/wake.yml), [a real run](https://github.com/imprint-hash/keepr/actions/runs/46317788926)) wakes it to check every renewal in the next 14 days.
+- **It wakes on time.** The Sprite sleeps (costs nothing beyond storage) and a daily ping ([`.github/workflows/wake.yml`](.github/workflows/wake.yml), [a real run](https://github.com/imprint-hash/uncle-keepr/actions/runs/46317788926)) wakes it to check every renewal in the next 14 days.
 - **It keeps snapshots.** After each day's audit, Keepr freezes the whole Sprite as a checkpoint (`sprite-env checkpoints create`): the bills it read, the usage history, the AI meter log and the report. The page lists them as *Uncle's memory*, and any day can be restored with one command.
 - **It sits on the network.** The AI meter is a real service other apps call.
 - **It holds no secrets.** Every provider call goes through the Sprites gateway (`api.sprites.dev/v1/gateway/...`). Box, GitHub, Slack, Pinecone, Apify, Groq and OpenServ credentials never enter the Sprite.
