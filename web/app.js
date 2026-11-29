@@ -2,57 +2,157 @@ const $ = (s) => document.querySelector(s);
 const usd = (n) => "$" + Math.round(n).toLocaleString("en-US");
 const usd2 = (n) => "$" + Number(n).toFixed(2);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const EMOJI = { figma: "🥧", github: "🍗", slack: "🥗", notion: "🍠", linear: "🌽", zoom: "🥔", whereby: "🧈", loom: "🥘", sentry: "🍞" };
+const FOOD = { figma: "#d9822b", github: "#b5651d", slack: "#7cc47f", notion: "#e8995a", linear: "#f2c94c", zoom: "#e9d8a6", whereby: "#f7e29b", loom: "#c97b4a", sentry: "#d4a373" };
 
-async function chips() {
-  try {
-    const { connected } = await (await fetch("/api/connectors")).json();
-    const names = { box: "Box", github: "GitHub", slack_bot: "Slack", pinecone: "Pinecone", apify: "Apify", ollama: "Ollama", custom_api: "Groq / OpenServ", typesafe: "TypeSafe" };
-    $("#chips").innerHTML = connected.map((p) => `<span class="chip on" title="connected through the Sprites gateway">${esc(names[p] || p)}</span>`).join("") + `<span class="chip on">Ollama on this Sprite</span>`;
-  } catch {}
+// Uncle's lines, written from the real findings.
+function roast(f) {
+  const t = f.tool;
+  if (f.kind === "dead") return `${t}? ${f.seats} plates set and nobody's touched it in ${f.idleDays ?? 30} days. That casserole has a fly on it.`;
+  if (f.kind === "idle_seats") return `${t}: ${f.seats} seats at the table, ${f.active} people eating.${f.urgent ? ` And it renews in ${f.renewsInDays} days!` : ""}`;
+  if (f.kind === "overlap") return `${t}? Two gravy boats for one turkey. Pick one.`;
+  if (f.kind === "fading") return `${t} used to be popular. Now look at it. ${f.why}`;
+  return `${t}: I can see the bill but not who used it. Suspicious.`;
+}
+
+function tableSvg(r) {
+  const svg = $("#tableSvg");
+  const find = Object.fromEntries((r?.findings || []).filter((f) => !f.key.startsWith("overlap") && f.kind !== "fading").map((f) => [f.key, f]));
+  const bills = r?.bills?.length ? r.bills : ["figma", "github", "slack", "notion", "linear", "zoom", "whereby", "loom", "sentry"].map((k) => ({ key: k, tool: k[0].toUpperCase() + k.slice(1), seats: "?", active: null }));
+  let g = `
+  <defs>
+    <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a6bd1"/><stop offset=".55" stop-color="#5b21b6"/><stop offset="1" stop-color="#2e1065"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f0d8"/><stop offset="1" stop-color="#7fd8b4"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e7a865"/><stop offset="1" stop-color="#b9783e"/></linearGradient>
+  </defs>
+  <path d="M40 335 C 60 420, 170 470, 260 488 C 320 540, 420 560, 470 548 C 560 560, 650 520, 700 488 C 790 460, 860 400, 862 335 Z" fill="url(#rock)"/>
+  <path d="M250 470 l18 50 l14 -34 M520 520 l10 34 l12 -30 M660 470 l8 30 l10 -22" fill="#2e1065" opacity=".6"/>
+  <ellipse cx="451" cy="335" rx="412" ry="96" fill="url(#grass)"/>
+  <ellipse cx="451" cy="330" rx="412" ry="90" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width="3"/>
+  <g opacity=".95">
+    <circle cx="90" cy="318" r="22" fill="#4fbf8f"/><rect x="86" y="330" width="8" height="18" fill="#7a4a2a"/>
+    <circle cx="815" cy="320" r="18" fill="#4fbf8f"/><rect x="811" y="330" width="7" height="16" fill="#7a4a2a"/>
+    <ellipse cx="140" cy="370" rx="16" ry="12" fill="#f08a24"/><rect x="138" y="355" width="4" height="7" fill="#4a7a2a"/>
+    <ellipse cx="770" cy="372" rx="14" ry="11" fill="#f08a24"/><rect x="768" y="358" width="4" height="6" fill="#4a7a2a"/>
+  </g>
+  <rect x="215" y="300" width="18" height="70" rx="6" fill="#9a6130"/><rect x="667" y="300" width="18" height="70" rx="6" fill="#9a6130"/>
+  <ellipse cx="450" cy="292" rx="330" ry="128" fill="#9a6130"/>
+  <ellipse cx="450" cy="280" rx="330" ry="128" fill="url(#wood)"/>
+  <ellipse cx="450" cy="280" rx="250" ry="52" fill="#7c3bed" opacity=".9"/>
+  <ellipse cx="450" cy="280" rx="230" ry="44" fill="#a78bfa" opacity=".55"/>
+  <ellipse cx="450" cy="282" rx="64" ry="38" fill="#ffffff"/>
+  <ellipse cx="450" cy="272" rx="48" ry="30" fill="#b96a1f"/><ellipse cx="440" cy="262" rx="22" ry="10" fill="#d9822b" opacity=".7"/>
+  <path d="M494 270 l22 -10 M406 270 l-22 -10" stroke="#b96a1f" stroke-width="10" stroke-linecap="round"/><circle cx="520" cy="258" r="7" fill="#fff"/><circle cx="380" cy="258" r="7" fill="#fff"/>
+  <text x="450" y="336" text-anchor="middle" style="font:600 13px 'IBM Plex Mono';fill:#fff">the bill: ${r?.spend ? usd2(r.spend) + "/mo" : "?"}</text>`;
+  const n = bills.length;
+  let plates = "";
+  bills.forEach((b, i) => {
+    const f = find[b.key];
+    const state = f?.kind === "dead" ? "cold" : f?.kind === "idle_seats" ? "half" : "hot";
+    const food = state === "cold" ? "#9db3d4" : FOOD[b.key] || "#d9822b";
+    const used = b.active != null ? `${b.active}/${b.seats} eating` : "";
+    plates += `<g class="plate ${state}" data-a="${(-Math.PI / 2 + (i / n) * Math.PI * 2 + Math.PI / n).toFixed(4)}"><title>${esc(b.tool)}: ${esc(used)}${f ? " · " + esc(f.action) : ""}</title>
+      <ellipse cx="0" cy="6" rx="50" ry="26" fill="#000" opacity=".12"/>
+      <ellipse cx="0" cy="0" rx="50" ry="26" fill="#fff" stroke="#e8e1f7" stroke-width="2"/>
+      ${state === "half" ? `<path d="M-32 0 a32 15 0 0 1 64 0 z" fill="${food}"/><ellipse cx="0" cy="0" rx="32" ry="15" fill="none" stroke="${food}" stroke-dasharray="4 6" stroke-width="2"/>`
+        : `<ellipse cx="0" cy="-1" rx="34" ry="16" fill="${food}"/>`}
+      <text x="0" y="6" text-anchor="middle" font-size="20">${EMOJI[b.key] || "🍽️"}</text>
+      ${state === "hot" ? `<g class="steam"><path d="M-12 -18 q-6 -10 0 -20"/><path d="M8 -20 q6 -10 0 -20" style="animation-delay:.8s"/></g>` : ""}
+      ${state === "cold" ? `<g class="fly"><ellipse cx="22" cy="-26" rx="6" ry="4" fill="#24133f"/><ellipse cx="18" cy="-32" rx="5" ry="3" fill="#cfe4ff" opacity=".9"/><ellipse cx="26" cy="-32" rx="5" ry="3" fill="#cfe4ff" opacity=".9"/></g>` : ""}
+      <text x="0" y="46" text-anchor="middle" class="label">${esc(b.tool)}</text>
+      <text x="0" y="62" text-anchor="middle" class="sub">${state === "cold" ? "untouched" : esc(used)}</text></g>`;
+  });
+  svg.innerHTML = g + `<g id="plates">${plates}</g>`;
+  spin();
+}
+
+// The lazy Susan: dishes slowly turn around the table; back plates shrink, front plates grow.
+let spinOn = false, t0 = performance.now();
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function place(now) {
+  const els = [...document.querySelectorAll("#plates .plate")];
+  const off = still ? 0 : ((now - t0) / 1000) * 0.12;
+  for (const el of els) {
+    const a = Number(el.dataset.a) + off;
+    const x = 450 + Math.cos(a) * 262, y = 280 + Math.sin(a) * 96;
+    const s = 0.86 + 0.2 * ((Math.sin(a) + 1) / 2);
+    el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})`);
+    el.dataset.y = y;
+  }
+  // Re-stack only when the back-to-front order changes (moving nodes every frame restarts the steam).
+  const g = document.getElementById("plates");
+  const sorted = [...els].sort((p, q) => p.dataset.y - q.dataset.y);
+  if (g && sorted.some((el, i) => el !== els[i])) sorted.forEach((el) => g.appendChild(el));
+}
+function spin() {
+  place(performance.now());
+  if (spinOn || still) return;
+  spinOn = true;
+  const loop = (now) => { place(now); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+
+let lines = [], li = 0, timer = null;
+function startBubble(r) {
+  lines = (r.findings || []).filter((f) => f.kind !== "unmeasured").slice(0, 7).map(roast);
+  if (r.totals) lines.push(`All in, that's ${usd(r.totals.year)} a year of leftovers. I drafted the letters. You send them.`);
+  clearInterval(timer); li = 0;
+  if (!lines.length) return;
+  $("#bubble").textContent = lines[0];
+  timer = setInterval(() => { li = (li + 1) % lines.length; $("#bubble").textContent = lines[li]; }, 4500);
 }
 
 function render(r) {
+  tableSvg(r);
   if (!r || !r.bills) return;
   $("#total").textContent = usd(r.totals.year);
-  $("#totalSub").innerHTML = `from ${usd(r.spend * 12)} a year of software at ${esc(r.company)}. Last audit ${new Date(r.at).toLocaleString()}.`;
-  $("#month").textContent = r.month;
   $("#spend").textContent = usd2(r.spend);
-  const cutKeys = new Set(r.findings.filter((f) => f.kind === "dead").map((f) => f.key));
-  $("#receipt").innerHTML = r.bills.map((b) => `<li class="line ${cutKeys.has(b.key) ? "cut" : ""}">
-    <span><span class="name">${esc(b.tool)}</span><span class="tag ${b.live ? "live" : "sample"}" title="${esc(b.measured || "")}">${b.live ? "LIVE" : "SAMPLE"}</span><br><span class="plan">${esc(b.plan || "")} · renews ${esc(b.renewsOn || "?")}</span></span>
-    <span class="use">${b.active ?? "?"} / ${b.seats}</span><span class="cost">${usd2(b.monthly)}</span></li>`).join("");
-  if (r.summary) { $("#summary").classList.remove("hidden"); $("#summary").innerHTML = `${esc(r.summary)}<small>written by ${esc(r.model)} running in Ollama inside this Sprite</small>`; }
-  $("#findings").innerHTML = r.findings.map((f) => `<li class="find ${f.kind === "fading" ? "watch" : f.kind === "unmeasured" ? "check" : ""}">
-    <span class="act">${esc(f.tool)}: ${esc(f.action)}${f.urgent ? `<span class="urgent">RENEWS IN ${f.renewsInDays} DAYS</span>` : ""}</span>
-    <span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span><span class="why">${esc(f.why)}${f.pricing?.lines?.length ? `<br><span class="mono small">Pricing page today (via Apify): ${esc(f.pricing.lines.slice(0, 2).join(" · "))}</span>` : ""}</span></li>`).join("") || `<li class="empty">Nothing to cut. Every tool is used.</li>`;
-  $("#filed").textContent = r.drafts?.length ? `${r.drafts.length} draft letters and the full report were filed in Box › Keepr. ${r.slack?.ts ? "The summary was posted to Slack." : ""} Nothing is cancelled or sent by Keepr.` : "";
+  $("#month").textContent = `${r.company} · ${r.month}`;
+  $("#saved").textContent = `${usd(r.totals.year)}/yr`;
+  const dead = new Set(r.findings.filter((f) => f.kind === "dead").map((f) => f.key));
+  $("#receipt").innerHTML = r.bills.map((b) => `<li class="${dead.has(b.key) ? "dead" : ""}"><span class="em">${EMOJI[b.key] || "🍽️"}</span>
+    <span><span class="n">${esc(b.tool)}</span><span class="tag ${b.live ? "live" : "sample"}" title="${esc(b.measured || "")}">${b.live ? "LIVE" : "SAMPLE"}</span><span class="p">${esc(b.plan || "")} · renews ${esc(b.renewsOn || "?")}</span></span>
+    <span class="u">${b.active ?? "?"}/${b.seats}</span><span class="c">${usd2(b.monthly)}</span></li>`).join("");
+  if (r.summary) { $("#summary").classList.remove("hidden"); $("#summary").innerHTML = `${esc(r.summary)}<small>written by ${esc(r.model)} in Ollama, inside this Sprite</small>`; }
+  $("#findings").innerHTML = r.findings.map((f) => `<li class="${f.kind === "fading" ? "watch" : ""}">
+    <span class="act">${EMOJI[f.key] || "🍽️"} ${esc(f.tool)}: ${esc(f.action)}${f.urgent ? `<span class="urgent">renews in ${f.renewsInDays} days</span>` : ""}</span>
+    <span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span>
+    <span class="why">${esc(f.why)}${f.pricing?.lines?.length ? ` · Pricing page today (Apify): ${esc(f.pricing.lines.slice(0, 3).join(" · "))}` : ""}</span>
+    <span class="roast">“${esc(roast(f))}”</span></li>`).join("") || `<li class="empty">Every plate is clean. Uncle is proud of you.</li>`;
+  $("#filed").textContent = r.drafts?.length ? `${r.drafts.length} draft letters and the full report are in Box › Keepr. ${r.slack?.ts ? "The summary went to Slack." : ""} Nothing is cancelled or sent by Keepr.` : "";
+  startBubble(r);
   renderAI(r.ai || []);
 }
 
 async function renderAI(rows) {
+  if (!rows.length) return;
   let tests = {};
   try { tests = (await (await fetch("/api/ai")).json()).tests || {}; } catch {}
-  if (!rows.length) return;
-  $("#aiBox").classList.remove("hidden");
-  $("#ai").innerHTML = `<div class="rows">${rows.map((r) => {
+  $("#ai").classList.remove("hidden");
+  $("#aiRows").innerHTML = rows.map((r) => {
     const t = tests[r.task];
-    const pairs = t?.pairs?.length ? `<div class="pairs"><table><tr><th>Prompt</th><th>Paid model said</th><th>Cheaper model said</th><th></th></tr>${t.pairs.slice(0, 4).map((p) => `<tr><td>${esc(p.prompt)}</td><td>${esc(p.expensive)}</td><td>${esc(p.cheap)}</td><td class="${p.ok ? "ok" : "no"}">${p.ok ? "same" : "differs"}</td></tr>`).join("")}</table></div>` : "";
-    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono">${r.calls} calls · ${esc(Object.keys(r.models).join(", "))} · ${r.per1k == null ? "provider publishes no per-token price" : usd2(r.per1k) + " per 1,000 calls"}${r.cheapPer1k != null && r.test ? ` vs ${usd2(r.cheapPer1k)} on ${esc(r.test.cheapModel)}` : ""}</span></header>
-      <div><b>${esc(r.action)}</b>${r.saving >= 1 ? ` <span class="ok mono">saves ${usd(r.saving)}/yr</span>` : r.cheapPer1k != null && r.per1k != null && r.cheapPer1k < r.per1k ? ` <span class="ok mono">${Math.round((1 - r.cheapPer1k / r.per1k) * 100)}% less per call</span>` : ""} <span class="muted">${esc(r.why)}</span></div>${pairs}</div>`;
-  }).join("")}</div>`;
+    const pct = r.cheapPer1k != null && r.per1k ? Math.round((1 - r.cheapPer1k / r.per1k) * 100) : null;
+    const pairs = t?.pairs?.length ? `<div class="pairs"><table><tr><th>Real call</th><th>Paid model said</th><th>Cheaper cousin said</th><th></th></tr>${t.pairs.slice(0, 4).map((p) => `<tr><td>${esc(p.prompt)}</td><td>${esc(p.expensive)}</td><td>${esc(p.cheap)}</td><td class="${p.ok ? "ok" : "no"}">${p.ok ? "same" : "differs"}</td></tr>`).join("")}</table></div>` : "";
+    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono small">${r.calls} real calls · ${esc(Object.keys(r.models).join(", "))}</span></header>
+      <div style="margin-top:6px"><b>${esc(r.action)}</b>${r.action.startsWith("switch") && pct > 0 ? ` <span class="ok">${pct}% less per call</span>` : ""} <span class="muted">${esc(r.why)}</span></div>${pairs}</div>`;
+  }).join("");
 }
 
 async function poll() {
   const s = await (await fetch("/api/status")).json();
-  if (s.steps?.length) { $("#logBox").classList.remove("hidden"); $("#log").innerHTML = s.steps.map((x) => `<li>${esc(x.s)} <span class="muted">${(x.at / 1000).toFixed(1)}s</span></li>`).join(""); }
+  if (s.steps?.length) {
+    $("#log").classList.remove("hidden");
+    $("#log").innerHTML = s.steps.map((x) => `<li>${esc(x.s)} <span class="muted">· ${(x.at / 1000).toFixed(1)}s</span></li>`).join("");
+    $("#bubble").textContent = `Hmm... ${s.steps[s.steps.length - 1].s}`;
+  }
   if (s.running) return setTimeout(poll, 1500);
-  $("#run").disabled = false; $("#run").textContent = "Run the audit again";
+  $("#run").disabled = false; $("#run").textContent = "Ask Uncle Keepr again";
   render(await (await fetch("/api/report")).json());
 }
 
 $("#run").addEventListener("click", async () => {
-  $("#run").disabled = true; $("#run").textContent = "Auditing…";
-  $("#logBox").classList.remove("hidden"); $("#log").innerHTML = "<li>starting…</li>";
+  $("#run").disabled = true; $("#run").textContent = "Uncle is checking the plates…";
+  clearInterval(timer); $("#bubble").textContent = "Right. Let me see the bills.";
   await fetch("/api/run", { method: "POST" });
   setTimeout(poll, 1200);
 });
@@ -60,12 +160,12 @@ $("#run").addEventListener("click", async () => {
 $("#askForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = $("#q").value.trim() || $("#q").placeholder;
-  $("#answer").classList.remove("hidden"); $("#answer").textContent = "Searching Keepr's memory…";
+  $("#answer").classList.remove("hidden"); $("#answer").textContent = "Uncle is thinking back…";
   try {
     const r = await (await fetch("/api/ask?q=" + encodeURIComponent(q))).json();
-    $("#answer").innerHTML = `${esc(r.answer)}<ul>${(r.sources || []).slice(0, 4).map((s) => `<li>${esc(s.text)}</li>`).join("")}</ul>`;
-  } catch { $("#answer").textContent = "Couldn't reach Keepr's memory just now."; }
+    $("#answer").innerHTML = `<b>Uncle Keepr:</b> ${esc(r.answer)}<ul>${(r.sources || []).slice(0, 4).map((s) => `<li>${esc(s.text)}</li>`).join("")}</ul>`;
+  } catch { $("#answer").textContent = "Uncle dozed off. Try again in a moment."; }
 });
 
-chips();
+tableSvg(null);
 fetch("/api/report").then((r) => r.json()).then(render).catch(() => {});

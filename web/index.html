@@ -4,92 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keepr</title>
-<meta name="description" content="An agent on a Fly.io Sprite that finds the software and AI your team pays for but doesn't use.">
+<meta name="description" content="Uncle Keepr checks every software bill against who actually used it, and clears the plates nobody touched. Lives on a Fly.io Sprite.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="/style.css">
 <link rel="icon" href="/mark.svg">
 </head>
 <body>
-<header class="bar">
-  <a class="brand" href="/"><img src="/mark.svg" alt="" width="26" height="26"> Keepr</a>
-  <span class="where">lives on a Fly.io Sprite</span>
-  <div class="chips" id="chips" aria-label="Connected services"></div>
+<div class="sky" aria-hidden="true"></div>
+<header class="nav">
+  <a class="brand" href="/"><img src="/mark.svg" alt="" width="28" height="28"> Keepr</a>
+  <nav class="links"><a href="#table">The table</a><a href="#bill">The bill</a><a href="#ai">Kids' table</a><a href="#ask">Ask Uncle</a><a href="https://github.com/imprint-hash/keepr">Code</a></nav>
+  <span class="badge">Hacksgiving 2026 · on a Fly.io Sprite</span>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="kicker">Software &amp; AI spend</p>
-      <h1>Your software bill says what you pay. <span>It never says who uses it.</span></h1>
-      <p class="lede">Keepr reads your invoices, checks who actually used each tool in the last 30 days, and hands you a cut list before the next renewal. It never cancels anything itself.</p>
-      <div class="cta">
-        <button id="run" class="btn">Run the audit on Harbor &amp; Pine</button>
-        <span class="hint">A sample 9-person studio. GitHub usage is measured live.</span>
+  <section class="hero" id="table">
+    <p class="kicker"><span>🦃</span> Software &amp; AI spend, judged by your uncle</p>
+    <h1>Who's actually eating what you pay for?</h1>
+    <p class="lede">Uncle Keepr reads every software bill, checks who really used each tool in the last 30 days, and clears the plates nobody touched. He never cancels anything himself. He just won't stop talking about it.</p>
+    <div class="cta">
+      <button id="run" class="btn">Ask Uncle Keepr to clear the table</button>
+      <span class="hint">Harbor &amp; Pine, a sample 9-person studio · GitHub &amp; Slack measured live</span>
+    </div>
+
+    <div class="stage">
+      <figure class="uncle" id="uncle">
+        <div class="bubble" id="bubble" aria-live="polite">Pull up a chair. Let's see who's been eating.</div>
+        <img src="/uncle.svg" alt="Uncle Keepr, in a pilgrim hat, holding a carving fork and a long receipt">
+      </figure>
+      <div class="island" id="island">
+        <svg id="tableSvg" viewBox="0 0 900 560" role="img" aria-label="Thanksgiving table: one dish per software tool"></svg>
       </div>
+      <div class="chip total-chip"><span class="mono">leftovers per year</span><b id="total">—</b></div>
+      <div class="chip spend-chip"><span class="mono">on the table each month</span><b id="spend">—</b></div>
+      <div class="chip legend"><span><i class="dot hot"></i>eaten</span><span><i class="dot half"></i>half-eaten</span><span><i class="dot cold"></i>untouched</span></div>
     </div>
-    <div class="total" aria-live="polite">
-      <div class="total-label">to cut per year</div>
-      <div class="total-num" id="total">—</div>
-      <div class="total-sub" id="totalSub">Run the audit to see it.</div>
-    </div>
+    <ol class="mutter hidden" id="log" aria-label="What Uncle Keepr is doing"></ol>
   </section>
 
-  <section class="log hidden" id="logBox">
-    <h2>What Keepr is doing</h2>
-    <ol id="log"></ol>
-  </section>
-
-  <section class="grid">
-    <div class="receipt" id="receiptBox">
-      <div class="receipt-head">
-        <h2>The receipt</h2>
-        <span id="month" class="muted mono"></span>
-      </div>
-      <div class="receipt-cols mono muted"><span>Tool</span><span>Used / paid</span><span>Month</span></div>
-      <ul id="receipt"><li class="empty">Invoices appear here, read from Box.</li></ul>
-      <div class="receipt-foot mono"><span>Monthly software spend</span><span id="spend">—</span></div>
+  <section class="two" id="bill">
+    <div class="panel">
+      <div class="panel-head"><h2>The bill</h2><span class="mono muted" id="month"></span></div>
+      <p class="muted small">Read from the invoice PDFs in Box. LIVE lines are measured through Fly's GitHub and Slack connectors.</p>
+      <ul class="receipt" id="receipt"><li class="empty">The bill appears after Uncle Keepr has a look.</li></ul>
     </div>
-
-    <div class="cuts">
-      <h2>The cut list</h2>
-      <p class="muted small">Every number below is plain arithmetic on the invoices and the usage. The model only writes the note.</p>
+    <div class="panel">
+      <div class="panel-head"><h2>Leftovers to clear</h2><span class="mono muted" id="saved"></span></div>
+      <p class="muted small">Every number is plain arithmetic on the bills and the usage. The model only writes the note.</p>
       <blockquote id="summary" class="summary hidden"></blockquote>
-      <ul id="findings"><li class="empty">Findings appear after an audit.</li></ul>
+      <ul class="cuts" id="findings"><li class="empty">Nothing cleared yet.</li></ul>
       <p class="small muted" id="filed"></p>
     </div>
   </section>
 
-  <section class="ai hidden" id="aiBox">
-    <h2>The AI bill</h2>
-    <p class="muted">Apps send their AI calls through Keepr's meter on this Sprite. Keepr re-runs a sample of each kind of call on cheaper models (a smaller hosted one, and an open model on this Sprite), and only suggests a switch when the answers match and it really costs less.</p>
-    <div id="ai"></div>
+  <section class="panel wide hidden" id="ai">
+    <div class="panel-head"><h2>The kids' table: your AI bill</h2><span class="mono muted">Groq · OpenServ</span></div>
+    <p class="muted">Apps send their AI calls through Keepr's meter on this Sprite. Uncle re-asks a sample of real calls to the cheaper cousins at the kids' table, and only moves a job over when they give the same answer and really cost less.</p>
+    <div id="aiRows"></div>
   </section>
 
-  <section class="ask">
-    <h2>Ask Keepr</h2>
-    <p class="muted">Keepr remembers every audit month by month in Pinecone. Ask it what changed.</p>
+  <section class="panel wide" id="ask">
+    <h2>Ask Uncle Keepr</h2>
+    <p class="muted">He remembers every month of every tool (in Pinecone). Go on, ask him.</p>
     <form id="askForm" class="ask-form">
-      <input id="q" name="q" autocomplete="off" placeholder="Which tools did nobody use this month?" aria-label="Question">
-      <button class="btn ghost">Ask</button>
+      <input id="q" autocomplete="off" placeholder="Which tool did nobody use this month?" aria-label="Your question">
+      <button class="btn small-btn">Ask</button>
     </form>
     <div id="answer" class="answer hidden"></div>
   </section>
 
-  <section class="how">
-    <h2>Why it needs its own computer</h2>
-    <ol class="steps">
-      <li><b>Box</b><span>holds the invoices. Keepr reads each PDF and files its report and draft letters back.</span></li>
-      <li><b>GitHub · Slack</b><span>the connectors double as usage meters: who committed, who posted, in the last 30 days.</span></li>
-      <li><b>Pinecone</b><span>keeps every month of usage, so a tool fading from 8 users to 3 shows up before you renew it.</span></li>
-      <li><b>Ollama</b><span>runs an open model inside this Sprite. Your bills never leave the machine.</span></li>
-      <li><b>The Sprite</b><span>sleeps for free, wakes every morning to check what renews soon, and keeps the history. Credentials stay in Fly's gateway, never in the Sprite.</span></li>
-    </ol>
+  <section class="guests">
+    <h2>Who brought what</h2>
+    <ul class="guest-list">
+      <li><b>Box</b><span>brought the bills, and takes home the report and the draft letters.</span></li>
+      <li><b>GitHub &amp; Slack</b><span>know who actually showed up: commits and messages, last 30 days.</span></li>
+      <li><b>Apify</b><span>read every tool's real pricing page, today.</span></li>
+      <li><b>Ollama</b><span>an open model inside the Sprite. The bills never leave the house.</span></li>
+      <li><b>Pinecone</b><span>remembers every month, so a tool fading from 8 users to 3 gets noticed.</span></li>
+      <li><b>The Fly.io Sprite</b><span>Uncle's house. Sleeps for free, wakes every morning to check what renews, and never holds a single password.</span></li>
+    </ul>
   </section>
 </main>
 
 <footer class="foot">
-  <span>Keepr · built for Fly.io Hacksgiving</span>
+  <span>Keepr · Fly.io Hacksgiving 2026</span>
   <a href="https://github.com/imprint-hash/keepr">github.com/imprint-hash/keepr</a>
 </footer>
 <script src="/app.js" type="module"></script>
