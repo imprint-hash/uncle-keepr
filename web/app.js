@@ -73,10 +73,17 @@ function tableSvg(r) {
 
 // ---- Illustrated table (PNG sprite) with interactive dish hotspots ----
 // Dish positions on /assets/feast-table.png, in percent of the stage. Tune these to the final art.
-const SPOTS = {
-  turkey: [46, 50],
-  figma: [22, 37], zoom: [38, 26], whereby: [44, 73], notion: [66, 38], github: [66, 53],
-  linear: [30, 64], slack: [56, 18], sentry: [58, 82], loom: [80, 50],
+const SPOTS = {               // [top%, left%], measured on feast-table.png (1376 x 768)
+  turkey: [50, 50],          // the bill, just under the turkey
+  figma: [26, 37],           // pie
+  sentry: [26, 55],          // cranberry sauce
+  github: [24, 66],          // pitcher & cider
+  whereby: [37, 75],         // dinner rolls
+  zoom: [43, 23],            // mashed potatoes
+  linear: [58, 24],          // mac & cheese
+  notion: [71, 35],          // stuffing
+  loom: [72, 54],            // mushroom casserole (the cold one)
+  slack: [60, 72],           // green salad
 };
 let ART = false, selected = null, lastReport = null, lastBills = [], lastFind = {};
 const pct = (b) => (b.active != null && Number(b.seats) > 0 ? b.active / Number(b.seats) : null);
@@ -94,6 +101,7 @@ function renderHotspots(r, bills, find) {
     const low = f?.kind === "dead" || (p != null && p < 0.25);
     const label = f?.kind === "dead" ? "0 eating" : b.active != null ? `${b.active}/${b.seats} eating` : "";
     return `<button type="button" class="dish-node${low ? " low" : ""}${selected === b.key ? " selected" : ""}" data-key="${esc(b.key)}" style="top:${top}%;left:${left}%" aria-pressed="${selected === b.key}" aria-label="${esc(b.tool)}: ${esc(label)}">
+      ${f?.kind === "dead" ? '<span class="cold-patch" aria-hidden="true"><span class="flyer">🪰</span></span>' : ""}
       <span class="dish-tag">${esc(b.tool)}${low ? '<span class="leftover-badge" aria-hidden="true">leftovers</span>' : ""}</span>
       <span class="dish-use">${esc(label)}</span></button>`;
   }).join("");
@@ -111,7 +119,7 @@ document.addEventListener("click", (e) => {
 function initArt() {
   const img = $("#feastImg");
   if (!img) return;
-  const ok = () => { ART = true; $("#feastStage").classList.add("has-art"); tableSvg(lastReport || null); };
+  const ok = () => { ART = true; const st = $("#feastStage"); st.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`; st.classList.add("has-art"); tableSvg(lastReport || null); };
   const bad = () => { ART = false; img.remove(); $("#feastStage")?.classList.remove("has-art"); };
   if (img.complete) { img.naturalWidth ? ok() : bad(); } else { img.addEventListener("load", ok); img.addEventListener("error", bad); }
 }
