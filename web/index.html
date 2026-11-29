@@ -62,10 +62,26 @@
     </div>
   </section>
 
+  <section class="panel wide" id="try">
+    <div class="panel-head"><h2>Bring your own table</h2><span class="mono muted">nothing is stored</span></div>
+    <p class="muted">Type in your own tools: price per seat, seats you pay for, and how many people actually used it last month. Uncle Keepr runs the same rules on it.</p>
+    <div class="try-wrap"><table class="try-table" id="tryTable">
+      <thead><tr><th>Tool</th><th>$ / seat / month</th><th>Seats paid</th><th>People using it</th><th>Renews in (days)</th><th></th></tr></thead>
+      <tbody></tbody></table></div>
+    <div class="cta try-cta"><button type="button" class="btn ghost-btn" id="tryAdd">+ Add a dish</button><button type="button" class="btn" id="tryRun">Ask Uncle about my table</button></div>
+    <div id="tryOut" class="try-out hidden" aria-live="polite"></div>
+  </section>
+
   <section class="panel wide hidden" id="ai">
     <div class="panel-head"><h2>The kids' table: your AI bill</h2><span class="mono muted">Groq · OpenServ</span></div>
     <p class="muted">Apps send their AI calls through Keepr's meter on this Sprite. Uncle re-asks a sample of real calls to the cheaper cousins at the kids' table, and only moves a job over when they give the same answer and really cost less.</p>
     <div id="aiRows"></div>
+  </section>
+
+  <section class="panel wide hidden" id="memory">
+    <div class="panel-head"><h2>Uncle's memory</h2><span class="mono muted">Fly.io Sprite checkpoints</span></div>
+    <p class="muted">Once a day, after the audit, Keepr freezes the whole Sprite: the bills it read, the usage history, the AI meter log and the report. Any day can be restored with one command.</p>
+    <ul class="mem" id="memList"></ul>
   </section>
 
   <section class="panel wide" id="ask">

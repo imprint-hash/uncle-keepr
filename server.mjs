@@ -8,6 +8,8 @@ import { proxy, aiCalls, aiTests, testCheaper } from "./lib/aimeter.mjs";
 import { recall } from "./lib/memory.mjs";
 import { chat, MODEL } from "./lib/llm.mjs";
 import { connections } from "./lib/gateway.mjs";
+import { list as checkpoints } from "./lib/checkpoints.mjs";
+import { auditTools, totals } from "./lib/audit.mjs";
 
 const PORT = Number(process.env.PORT || 8080);
 const WEB = path.join(path.dirname(new URL(import.meta.url).pathname), "web");
@@ -49,6 +51,19 @@ http.createServer(async (req, res) => {
       const ctx = hits.map((h) => `- ${h.text}`).join("\n");
       const r = await chat([{ role: "system", content: "Answer in 2 sentences using only these notes from Keepr's audit memory. If the notes don't answer it, say so." }, { role: "user", content: `Notes:\n${ctx}\n\nQuestion: ${q}` }]);
       return send(res, 200, { answer: r.text.trim(), sources: hits.map((h) => ({ text: h.text, score: Math.round(h.score * 100) / 100 })), model: MODEL });
+    }
+    if (u.pathname === "/api/checkpoints") return send(res, 200, { checkpoints: (await checkpoints()).slice(0, 12) });
+    if (u.pathname === "/api/try" && req.method === "POST") {
+      // "Bring your own table": audit a stack someone types in. Plain rules only, nothing stored.
+      const body = await readBody(req);
+      const rows = (Array.isArray(body.tools) ? body.tools : []).slice(0, 30).map((x, i) => ({
+        key: `t${i}`, tool: String(x.tool || `Tool ${i + 1}`).slice(0, 40), seats: Math.max(1, Math.min(10000, Math.floor(Number(x.seats) || 1))),
+        unitPrice: Math.max(0, Math.min(100000, Number(x.price) || 0)), cycle: "monthly",
+        renewsOn: Number.isFinite(Number(x.renewsInDays)) ? new Date(Date.now() + Number(x.renewsInDays) * 86400e3).toISOString().slice(0, 10) : null,
+        category: x.category ? String(x.category).slice(0, 30) : null, active: Math.max(0, Math.floor(Number(x.active) || 0)) }));
+      const usage = Object.fromEntries(rows.map((b) => [b.key, { active: Math.min(b.active, b.seats), signal: "typed in" }]));
+      const findings = auditTools(rows, usage);
+      return send(res, 200, { findings, totals: totals(findings, []), spend: rows.reduce((s, b) => s + b.unitPrice * b.seats, 0) });
     }
     if (u.pathname === "/api/ai") return send(res, 200, { calls: aiCalls().length, tests: aiTests() });
     if (u.pathname === "/api/ai/test" && req.method === "POST") { const t = await testCheaper({ n: 16 }); return send(res, 200, t); }

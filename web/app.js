@@ -229,3 +229,41 @@ $("#askForm").addEventListener("submit", async (e) => {
 initArt();
 tableSvg(null);
 fetch("/api/report").then((r) => r.json()).then(render).catch(() => {});
+
+// ---- Bring your own table ----
+const TRY_ROWS = [
+  { tool: "Figma", price: 16, seats: 6, active: 2, renewsInDays: 5 },
+  { tool: "Notion", price: 12, seats: 10, active: 9, renewsInDays: 40 },
+  { tool: "Zoom", price: 15.99, seats: 4, active: 0, renewsInDays: 12 },
+  { tool: "Your mystery tool", price: 20, seats: 5, active: 1, renewsInDays: 30 },
+];
+function tryRow(x = { tool: "", price: "", seats: "", active: "", renewsInDays: "" }) {
+  const tr = document.createElement("tr");
+  tr.innerHTML = `<td><input name="tool" value="${esc(x.tool)}" aria-label="Tool"></td><td><input name="price" type="number" min="0" step="0.01" value="${esc(x.price)}" aria-label="Price per seat per month"></td>
+    <td><input name="seats" type="number" min="1" value="${esc(x.seats)}" aria-label="Seats paid"></td><td><input name="active" type="number" min="0" value="${esc(x.active)}" aria-label="People using it"></td>
+    <td><input name="renewsInDays" type="number" min="0" value="${esc(x.renewsInDays)}" aria-label="Renews in days"></td><td><button type="button" class="del" aria-label="Remove">×</button></td>`;
+  tr.querySelector(".del").addEventListener("click", () => tr.remove());
+  $("#tryTable tbody").appendChild(tr);
+}
+TRY_ROWS.forEach(tryRow);
+$("#tryAdd").addEventListener("click", () => tryRow());
+$("#tryRun").addEventListener("click", async () => {
+  const tools = [...document.querySelectorAll("#tryTable tbody tr")].map((tr) => Object.fromEntries([...tr.querySelectorAll("input")].map((i) => [i.name, i.value]))).filter((x) => x.tool && x.seats);
+  const out = $("#tryOut"); out.classList.remove("hidden"); out.textContent = "Uncle is looking at your table…";
+  try {
+    const r = await (await fetch("/api/try", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ tools }) })).json();
+    const cuts = r.findings.filter((f) => f.kind !== "unmeasured");
+    out.innerHTML = `<div class="try-total">Leftovers: <span>${usd(r.totals.year)}</span> a year <small class="muted mono">from ${usd(r.spend * 12)}/yr</small></div>
+      <ul class="cuts">${cuts.map((f) => `<li><span class="act">${esc(f.tool)}: ${esc(f.action)}${f.urgent ? `<span class="urgent">renews in ${f.renewsInDays} days</span>` : ""}</span><span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span><span class="roast">“${esc(roast(f))}”</span></li>`).join("") || `<li class="empty">Every plate is clean. Uncle is proud of you.</li>`}</ul>`;
+    const top = cuts.find((f) => f.saving > 0);
+    if (top) { clearInterval(timer); $("#bubble").textContent = roast(top); timer = setTimeout(() => lastReport && startBubble(lastReport), 12000); }
+  } catch { out.textContent = "Uncle dozed off. Try again in a moment."; }
+});
+
+// ---- Uncle's memory: Sprite checkpoints ----
+fetch("/api/checkpoints").then((r) => r.json()).then(({ checkpoints }) => {
+  const list = (checkpoints || []).filter((c) => c.comment.startsWith("Keepr audit"));
+  if (!list.length) return;
+  $("#memory").classList.remove("hidden");
+  $("#memList").innerHTML = list.map((c) => `<li><span class="v">${esc(c.id)}</span><b>${esc(c.comment.replace(/^Keepr audit /, ""))}</b><span class="t">frozen ${new Date(c.at).toLocaleString()}</span></li>`).join("");
+}).catch(() => {});
