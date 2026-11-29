@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keepr</title>
+<meta name="description" content="An agent on a Fly.io Sprite that finds the software and AI your team pays for but doesn't use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/mark.svg">
+</head>
+<body>
+<header class="bar">
+  <a class="brand" href="/"><img src="/mark.svg" alt="" width="26" height="26"> Keepr</a>
+  <span class="where">lives on a Fly.io Sprite</span>
+  <div class="chips" id="chips" aria-label="Connected services"></div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker">Software &amp; AI spend</p>
+      <h1>Your software bill says what you pay. <span>It never says who uses it.</span></h1>
+      <p class="lede">Keepr reads your invoices, checks who actually used each tool in the last 30 days, and hands you a cut list before the next renewal. It never cancels anything itself.</p>
+      <div class="cta">
+        <button id="run" class="btn">Run the audit on Harbor &amp; Pine</button>
+        <span class="hint">A sample 9-person studio. GitHub usage is measured live.</span>
+      </div>
+    </div>
+    <div class="total" aria-live="polite">
+      <div class="total-label">to cut per year</div>
+      <div class="total-num" id="total">—</div>
+      <div class="total-sub" id="totalSub">Run the audit to see it.</div>
+    </div>
+  </section>
+
+  <section class="log hidden" id="logBox">
+    <h2>What Keepr is doing</h2>
+    <ol id="log"></ol>
+  </section>
+
+  <section class="grid">
+    <div class="receipt" id="receiptBox">
+      <div class="receipt-head">
+        <h2>The receipt</h2>
+        <span id="month" class="muted mono"></span>
+      </div>
+      <div class="receipt-cols mono muted"><span>Tool</span><span>Used / paid</span><span>Month</span></div>
+      <ul id="receipt"><li class="empty">Invoices appear here, read from Box.</li></ul>
+      <div class="receipt-foot mono"><span>Monthly software spend</span><span id="spend">—</span></div>
+    </div>
+
+    <div class="cuts">
+      <h2>The cut list</h2>
+      <p class="muted small">Every number below is plain arithmetic on the invoices and the usage. The model only writes the note.</p>
+      <blockquote id="summary" class="summary hidden"></blockquote>
+      <ul id="findings"><li class="empty">Findings appear after an audit.</li></ul>
+      <p class="small muted" id="filed"></p>
+    </div>
+  </section>
+
+  <section class="ai hidden" id="aiBox">
+    <h2>The AI bill</h2>
+    <p class="muted">Apps send their AI calls through Keepr's meter on this Sprite. Keepr re-runs a sample of each kind of call on an open model running here, and only suggests a switch when the answers match.</p>
+    <div id="ai"></div>
+  </section>
+
+  <section class="ask">
+    <h2>Ask Keepr</h2>
+    <p class="muted">Keepr remembers every audit month by month in Pinecone. Ask it what changed.</p>
+    <form id="askForm" class="ask-form">
+      <input id="q" name="q" autocomplete="off" placeholder="Which tools did nobody use this month?" aria-label="Question">
+      <button class="btn ghost">Ask</button>
+    </form>
+    <div id="answer" class="answer hidden"></div>
+  </section>
+
+  <section class="how">
+    <h2>Why it needs its own computer</h2>
+    <ol class="steps">
+      <li><b>Box</b><span>holds the invoices. Keepr reads each PDF and files its report and draft letters back.</span></li>
+      <li><b>GitHub · Slack</b><span>the connectors double as usage meters: who committed, who posted, in the last 30 days.</span></li>
+      <li><b>Pinecone</b><span>keeps every month of usage, so a tool fading from 8 users to 3 shows up before you renew it.</span></li>
+      <li><b>Ollama</b><span>runs an open model inside this Sprite. Your bills never leave the machine.</span></li>
+      <li><b>The Sprite</b><span>sleeps for free, wakes every morning to check what renews soon, and keeps the history. Credentials stay in Fly's gateway, never in the Sprite.</span></li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>Keepr · built for Fly.io Hacksgiving</span>
+  <a href="https://github.com/imprint-hash/keepr">github.com/imprint-hash/keepr</a>
+</footer>
+<script src="/app.js" type="module"></script>
+</body>
+</html>
