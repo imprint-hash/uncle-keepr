@@ -36,8 +36,8 @@ async function renderAI(rows) {
   $("#aiBox").classList.remove("hidden");
   $("#ai").innerHTML = `<div class="rows">${rows.map((r) => {
     const t = tests[r.task];
-    const pairs = t?.pairs?.length ? `<div class="pairs"><table><tr><th>Prompt</th><th>Paid model said</th><th>Open model said</th><th></th></tr>${t.pairs.slice(0, 4).map((p) => `<tr><td>${esc(p.prompt)}</td><td>${esc(p.expensive)}</td><td>${esc(p.cheap)}</td><td class="${p.ok ? "ok" : "no"}">${p.ok ? "same" : "differs"}</td></tr>`).join("")}</table></div>` : "";
-    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono">${r.calls} calls · ${esc(Object.keys(r.models).join(", "))} · ${r.per1k == null ? "provider publishes no per-token price" : usd2(r.per1k) + " per 1,000 calls"}${r.cheapPer1k != null ? ` vs ${usd2(r.cheapPer1k)} on the Sprite` : ""}</span></header>
+    const pairs = t?.pairs?.length ? `<div class="pairs"><table><tr><th>Prompt</th><th>Paid model said</th><th>Cheaper model said</th><th></th></tr>${t.pairs.slice(0, 4).map((p) => `<tr><td>${esc(p.prompt)}</td><td>${esc(p.expensive)}</td><td>${esc(p.cheap)}</td><td class="${p.ok ? "ok" : "no"}">${p.ok ? "same" : "differs"}</td></tr>`).join("")}</table></div>` : "";
+    return `<div class="airow"><header><b>${esc(r.task)}</b><span class="mono">${r.calls} calls · ${esc(Object.keys(r.models).join(", "))} · ${r.per1k == null ? "provider publishes no per-token price" : usd2(r.per1k) + " per 1,000 calls"}${r.cheapPer1k != null && r.test ? ` vs ${usd2(r.cheapPer1k)} on ${esc(r.test.cheapModel)}` : ""}</span></header>
       <div><b>${esc(r.action)}</b>${r.saving >= 1 ? ` <span class="ok mono">saves ${usd(r.saving)}/yr</span>` : r.cheapPer1k != null && r.per1k != null && r.cheapPer1k < r.per1k ? ` <span class="ok mono">${Math.round((1 - r.cheapPer1k / r.per1k) * 100)}% less per call</span>` : ""} <span class="muted">${esc(r.why)}</span></div>${pairs}</div>`;
   }).join("")}</div>`;
 }
