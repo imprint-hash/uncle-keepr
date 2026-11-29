@@ -141,3 +141,22 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
 @keyframes pulse { 50% { transform: scale(1.08); } }
 .center-tag { position: absolute; transform: translate(-50%, -50%); background: #7c3bed; color: #fff; font: 600 13px var(--mono); padding: 5px 12px; border-radius: 999px; box-shadow: 0 6px 16px rgba(91,33,182,.4); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .feast, .dish .ring, .dish .flyer { animation: none; } }
+
+/* ---- illustrated table sprite + dish hotspots ---- */
+.feast-stage { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 92%; max-width: 820px; aspect-ratio: 16 / 10; pointer-events: none; display: none; }
+.feast-stage.has-art { display: block; }
+.feast-art { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 24px 38px rgba(0, 0, 0, .55)); }
+.hotspots { position: absolute; inset: 0; }
+.bill-pill { position: absolute; transform: translate(-50%, -50%); background: #7c3bed; color: #fff; font: 600 15px var(--mono); padding: 7px 16px; border-radius: 999px; box-shadow: 0 8px 24px rgba(91, 33, 182, .55), 0 0 0 2px rgba(255,255,255,.25); white-space: nowrap; }
+.dish-node { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 3px; background: none; border: 0; padding: 4px; cursor: pointer; pointer-events: auto;
+  transition: transform .2s ease, filter .2s ease; font-family: var(--body); }
+.dish-node:hover, .dish-node:focus-visible { transform: translate(-50%, -50%) scale(1.06); filter: drop-shadow(0 0 12px rgba(255, 196, 107, .65)); outline: none; }
+.dish-node.selected { filter: drop-shadow(0 0 14px rgba(255, 196, 107, .9)); }
+.dish-node.selected .dish-tag { border-color: rgba(255, 196, 107, .9); box-shadow: 0 0 0 2px rgba(255, 196, 107, .45); }
+.dish-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(24, 18, 38, .85); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, .14); color: #fff; font: 600 13px var(--body); padding: 4px 11px; border-radius: 999px; white-space: nowrap; }
+.dish-use { font: 800 13px var(--body); color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .9); white-space: nowrap; }
+.leftover-badge { font: 700 9px var(--mono); letter-spacing: .06em; text-transform: uppercase; background: #e5484d; color: #fff; padding: 2px 6px; border-radius: 999px; animation: leftover 1.8s ease-in-out infinite; }
+.dish-node.low .dish-tag { border-color: rgba(229, 72, 77, .6); }
+@keyframes leftover { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 72, 77, .6); } 50% { box-shadow: 0 0 0 6px rgba(229, 72, 77, 0); } }
+@media (prefers-reduced-motion: reduce) { .leftover-badge { animation: none; } .dish-node { transition: none; } }
