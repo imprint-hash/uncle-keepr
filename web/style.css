@@ -122,3 +122,4 @@ main { width: min(1160px, calc(100% - 32px)); margin: 0 auto; display: grid; gap
   .chip { position: static; display: inline-block; margin: 8px 4px 0; }
 }
 @media (prefers-reduced-motion: reduce) { .island, .steam path, .fly { animation: none; } }
+.plate .label, .plate .sub { paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
