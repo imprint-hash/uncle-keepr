@@ -1,6 +1,8 @@
 // Sends Harbor & Pine's sample AI workload through Keepr's meter (http://localhost:8080/v1), the way
 // an app would after pointing its OpenAI base URL at Keepr. Real calls, real tokens, real cost.
+import fs from "node:fs";
 const METER = process.env.METER || "http://127.0.0.1:8080/v1/chat/completions";
+const KEY = process.env.KEEPR_METER_KEY || fs.readFileSync(`${process.env.HOME}/.keepr/meter.key`, "utf8").trim();
 
 const tickets = [
   "I was charged twice for my November invoice.", "The export button does nothing when I click it.", "Can you add a dark mode to the dashboard?",
@@ -17,7 +19,7 @@ const commits = [
 ];
 
 async function ask(model, task, system, user, provider) {
-  const r = await fetch(METER, { method: "POST", headers: { "content-type": "application/json", "x-keepr-task": task, ...(provider ? { "x-keepr-provider": provider } : {}) },
+  const r = await fetch(METER, { method: "POST", headers: { "content-type": "application/json", "x-keepr-key": KEY, "x-keepr-task": task, ...(provider ? { "x-keepr-provider": provider } : {}) },
     body: JSON.stringify({ model, temperature: 0, messages: [{ role: "system", content: system }, { role: "user", content: user }] }) });
   const j = await r.json();
   if (!r.ok) throw new Error(JSON.stringify(j).slice(0, 200));

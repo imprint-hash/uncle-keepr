@@ -239,7 +239,7 @@ function render(r) {
   $("#receipt").innerHTML = r.bills.map((b) => `<li class="${dead.has(b.key) ? "dead" : ""}"><span class="em">${EMOJI[b.key] || "🍽️"}</span>
     <span><span class="n">${esc(b.tool)}</span><span class="tag ${b.live ? "live" : "sample"}" title="${esc(b.measured || "")}">${b.live ? "LIVE" : "SAMPLE"}</span><span class="p">${esc(b.plan || "")} · renews ${esc(b.renewsOn || "?")}</span></span>
     <span class="u">${b.active ?? "?"}/${b.seats}</span><span class="c">${usd2(b.monthly)}</span></li>`).join("");
-  if (r.summary) { $("#summary").classList.remove("hidden"); $("#summary").innerHTML = `${esc(r.summary)}<small>written by ${esc(r.model)} in Ollama, inside this Sprite</small>`; }
+  if (r.summary) { $("#summary").classList.remove("hidden"); $("#summary").innerHTML = `${esc(r.summary)}<small>written by ${esc(r.summaryBy || r.model + " in Ollama, inside this Sprite")}</small>`; }
   $("#findings").innerHTML = r.findings.map((f) => `<li class="${f.kind === "fading" ? "watch" : ""}">
     <span class="act">${EMOJI[f.key] || "🍽️"} ${esc(f.tool)}: ${esc(f.action)}${f.urgent ? `<span class="urgent">renews in ${f.renewsInDays} days</span>` : ""}</span>
     <span class="save">${f.saving ? usd(f.saving) + "/yr" : ""}</span>
@@ -264,14 +264,20 @@ async function renderAI(rows) {
   }).join("");
 }
 
+let pollStart = 0, shownLatest = false;
 async function poll() {
   const s = await (await fetch("/api/status")).json();
+  // Show the latest finished audit straight away; a fresh one swaps in when it's done.
+  if (!shownLatest) { shownLatest = true; render(await (await fetch("/api/report")).json()); }
   if (s.steps?.length) {
     $("#log").classList.remove("hidden");
     $("#log").innerHTML = s.steps.map((x) => `<li>${esc(x.s)} <span class="muted">· ${(x.at / 1000).toFixed(1)}s</span></li>`).join("");
     $("#bubble").textContent = `Hmm... ${s.steps[s.steps.length - 1].s}`;
   }
-  if (s.running) return setTimeout(poll, 1500);
+  if (s.running) {
+    if (Date.now() - pollStart > 20e3) $("#run").textContent = "Fresh audit still running… (showing the last one)";
+    return setTimeout(poll, 2500);
+  }
   $("#run").disabled = false; $("#run").textContent = "Ask Uncle Keepr again";
   render(await (await fetch("/api/report")).json());
 }
@@ -280,7 +286,8 @@ $("#run").addEventListener("click", async () => {
   $("#run").disabled = true; $("#run").textContent = "Uncle is checking the plates…";
   clearInterval(timer); $("#bubble").textContent = "Right. Let me see the bills.";
   await fetch("/api/run", { method: "POST" });
-  setTimeout(poll, 1200);
+  pollStart = Date.now(); shownLatest = false;
+  setTimeout(poll, 800);
 });
 
 $("#askForm").addEventListener("submit", async (e) => {

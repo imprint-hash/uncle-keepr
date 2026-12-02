@@ -14,8 +14,21 @@ import { auditTools, totals } from "./lib/audit.mjs";
 
 const PORT = Number(process.env.PORT || 8080);
 const WEB = path.join(path.dirname(new URL(import.meta.url).pathname), "web");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
-let lastRunAt = 0;
+const TYPES = { ".webp": "image/webp", ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png" };
+let lastRunAt = 0, lastWakeAt = 0;
+import crypto from "node:crypto";
+// The AI meter and the model test spend real provider credit, so they need a key. It is created on
+// the Sprite on first start and only apps you give it to can use the meter.
+const KEYFILE = path.join(process.env.KEEPR_DIR || path.join(process.env.HOME, ".keepr"), "meter.key");
+let METER_KEY; try { METER_KEY = fs.readFileSync(KEYFILE, "utf8").trim(); } catch { METER_KEY = crypto.randomBytes(24).toString("hex"); fs.mkdirSync(path.dirname(KEYFILE), { recursive: true }); fs.writeFileSync(KEYFILE, METER_KEY, { mode: 0o600 }); }
+const keyOk = (req) => { const k = String(req.headers["x-keepr-key"] || req.headers.authorization || "").replace(/^Bearer\s+/i, "");
+  return k.length === METER_KEY.length && crypto.timingSafeEqual(Buffer.from(k), Buffer.from(METER_KEY)); };
+// Per-visitor rate limit for anything that runs a model, and one model job at a time.
+const buckets = {};
+const limited = (req, max, perMs, name = "default") => { const hits = (buckets[name] ||= new Map()); const ip = String(req.headers["sprite-client-ip"] || req.headers["fly-client-ip"] || req.headers["x-forwarded-for"] || req.socket.remoteAddress).split(",")[0].trim();
+  const now = Date.now(), list = (hits.get(ip) || []).filter((t) => now - t < perMs); list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) hits.clear(); return list.length > max; };
+let modelBusy = false, cpCache = null;
 
 const send = (res, code, body, type = "application/json") => {
   res.writeHead(code, { "content-type": type, "cache-control": "no-store" });
@@ -30,16 +43,19 @@ http.createServer(async (req, res) => {
     if (u.pathname === "/api/report") return send(res, 200, latest() || {});
     if (u.pathname === "/api/status") return send(res, 200, { running: isRunning(), steps: liveSteps });
     if (u.pathname === "/api/connectors") {
-      const c = await connections(true);
+      const c = await connections();
       // Provider names only: connection display names can carry the account owner's name.
       return send(res, 200, { connected: [...new Set(c.connected.map((x) => x.provider))] });
     }
     if (u.pathname === "/api/run" && req.method === "POST") {
-      // Public demo button: at most one fresh audit every 2 minutes; otherwise show the latest.
-      if (!isRunning() && Date.now() - lastRunAt > 120e3) { lastRunAt = Date.now(); run({ post: true }).catch((e) => console.error(e)); }
+      // Public demo button: a quiet audit (no Slack post, no Box writes) at most every 3 minutes;
+      // otherwise everyone sees the latest one.
+      if (!isRunning() && Date.now() - lastRunAt > 180e3) { lastRunAt = Date.now(); run({ post: false, quiet: true }).catch((e) => console.error(e)); }
       return send(res, 202, { started: true });
     }
     if (u.pathname === "/api/wake") {
+      if (Date.now() - lastWakeAt < 3600e3) return send(res, 200, { checked: latest()?.at || null, note: "already checked this hour" });
+      lastWakeAt = Date.now();
       // Called once a day by a scheduler: waking the Sprite is enough to check every renewal.
       const r = await run({ post: true }).catch((e) => ({ error: e.message }));
       const soon = (r.findings || []).filter((f) => f.urgent).map((f) => `${f.tool} renews in ${f.renewsInDays} days: ${f.action}`);
@@ -48,14 +64,22 @@ http.createServer(async (req, res) => {
     if (u.pathname === "/api/ask") {
       const q = (u.searchParams.get("q") || "").slice(0, 300);
       if (!q) return send(res, 400, { error: "q is required" });
+      if (limited(req, 6, 60e3, "ask")) return send(res, 429, { error: "Uncle needs a breather. Try again in a minute." });
+      if (modelBusy) return send(res, 503, { error: "Uncle is answering someone else. Try again in a few seconds." });
       const hits = await recall(q, 6);
       const ctx = hits.map((h) => `- ${h.text}`).join("\n");
+      modelBusy = true;
       const r = await chat([{ role: "system", content: "Answer in 2 sentences using only these notes from Keepr's audit memory. If the notes don't answer it, say so." }, { role: "user", content: `Notes:\n${ctx}\n\nQuestion: ${q}` }]);
+      modelBusy = false;
       return send(res, 200, { answer: r.text.trim(), sources: hits.map((h) => ({ text: h.text, score: Math.round(h.score * 100) / 100 })), model: MODEL });
     }
     if (u.pathname === "/api/slack-check") return send(res, 200, { answered: await slackOnce(latest).catch(() => 0) });
-    if (u.pathname === "/api/checkpoints") return send(res, 200, { checkpoints: (await checkpoints()).slice(0, 12) });
+    if (u.pathname === "/api/checkpoints") {
+      if (!cpCache || Date.now() - cpCache.at > 60e3) cpCache = { at: Date.now(), list: (await checkpoints()).slice(0, 12) };
+      return send(res, 200, { checkpoints: cpCache.list });
+    }
     if (u.pathname === "/api/try" && req.method === "POST") {
+      if (limited(req, 30, 60e3, "try")) return send(res, 429, { error: "Easy there. Try again in a minute." });
       // "Bring your own table": audit a stack someone types in. Plain rules only, nothing stored.
       const body = await readBody(req);
       const rows = (Array.isArray(body.tools) ? body.tools : []).slice(0, 30).map((x, i) => ({
@@ -68,8 +92,10 @@ http.createServer(async (req, res) => {
       return send(res, 200, { findings, totals: totals(findings, []), spend: rows.reduce((s, b) => s + b.unitPrice * b.seats, 0) });
     }
     if (u.pathname === "/api/ai") return send(res, 200, { calls: aiCalls().length, tests: aiTests() });
-    if (u.pathname === "/api/ai/test" && req.method === "POST") { const t = await testCheaper({ n: 16 }); return send(res, 200, t); }
+    if (u.pathname === "/api/ai/test" && req.method === "POST") {
+      if (!keyOk(req)) return send(res, 401, { error: "meter key required" }); const t = await testCheaper({ n: 16 }); return send(res, 200, t); }
     if (u.pathname === "/v1/chat/completions" && req.method === "POST") {
+      if (!keyOk(req)) return send(res, 401, { error: { message: "Keepr meter key required (X-Keepr-Key or Authorization: Bearer)." } });
       const body = await readBody(req);
       const r = await proxy(body, req.headers["x-keepr-task"] || null, req.headers["x-keepr-provider"] || null);
       return send(res, 200, r);
@@ -77,5 +103,5 @@ http.createServer(async (req, res) => {
     const file = path.join(WEB, u.pathname === "/" ? "index.html" : path.normalize(u.pathname).replace(/^(\.\.[/\\])+/, ""));
     if (file.startsWith(WEB) && fs.existsSync(file) && fs.statSync(file).isFile()) return send(res, 200, fs.readFileSync(file), TYPES[path.extname(file)] || "application/octet-stream");
     send(res, 404, { error: "not found" });
-  } catch (e) { console.error(e); send(res, 500, { error: e.message.slice(0, 300) }); }
+  } catch (e) { modelBusy = false; console.error(e); send(res, 500, { error: "Something went wrong on Uncle's side. Try again in a moment." }); }
 }).listen(PORT, () => { console.log("keepr on", PORT); startSlack(latest); });
